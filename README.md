@@ -1,5 +1,7 @@
 # CampusCare: College Civic Grievance & Issue Resolution System
 
+**Live Demo:** [https://advance-campuscare.onrender.com/](https://advance-campuscare.onrender.com/) (Hosted on Render + Neon PostgreSQL)
+
 A production-ready, full-stack civic resolution system designed for college campuses. **CampusCare** empowers students to lodge grievances (hostel maintenance, electrical hazards, sanitation, IT labs, mess/canteen, and infrastructure repairs) with image proof and live progress tracking. Concurrently, it equips administrators with a control center featuring real-time KPI metrics, department SLA analytics, status transition audit trails, and report export capabilities.
 
 ---
