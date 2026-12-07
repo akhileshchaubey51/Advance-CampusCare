@@ -12,6 +12,8 @@ services:
       - key: DEBUG
         value: 'False'
       - key: DATABASE_ENGINE
-        value: 'sqlite'
+        value: 'postgres'
+      - key: DATABASE_URL
+        sync: false
       - key: SECRET_KEY
         generateValue: true

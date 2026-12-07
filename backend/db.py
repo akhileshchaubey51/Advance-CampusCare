@@ -305,6 +305,22 @@ def get_engine():
             return _ENGINE
 
         target_engine = getattr(Config, 'DATABASE_ENGINE', '').lower()
+        database_url = getattr(Config, 'DATABASE_URL', '')
+
+        # 0. Try PostgreSQL (Neon / Render)
+        if target_engine in ('postgres', 'postgresql') or (target_engine == '' and database_url):
+            try:
+                import psycopg2
+                if database_url:
+                    conn = psycopg2.connect(database_url, connect_timeout=5)
+                    conn.close()
+                    _ENGINE = 'postgres'
+                    _ensure_postgres_initialized()
+                    return _ENGINE
+            except Exception as e:
+                print(f"[DB] PostgreSQL connection failed: {e}")
+                if target_engine in ('postgres', 'postgresql'):
+                    pass # fallback to sqlite if unreachable
 
         # 1. Try MySQL (XAMPP / phpMyAdmin)
         if target_engine in ('mysql', ''):
@@ -415,10 +431,167 @@ def _adapt_sqlite_sql(query, params):
 
     return query, tuple(params)
 
+_PG_INITIALIZED = False
+
+def _ensure_postgres_initialized():
+    global _PG_INITIALIZED
+    with _INIT_LOCK:
+        if _PG_INITIALIZED:
+            return
+        import psycopg2
+        conn = psycopg2.connect(Config.DATABASE_URL)
+        try:
+            cur = conn.cursor()
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS Users (
+                UserID SERIAL PRIMARY KEY,
+                FullName TEXT NOT NULL,
+                CollegeEmail TEXT NOT NULL UNIQUE,
+                PasswordHash TEXT NOT NULL,
+                Role TEXT NOT NULL CHECK (Role IN ('Student', 'Admin', 'Staff')),
+                Department TEXT NOT NULL,
+                Course TEXT NULL,
+                Phone TEXT NULL,
+                ProfileImage TEXT NULL,
+                CreatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS Categories (
+                CategoryID SERIAL PRIMARY KEY,
+                CategoryName TEXT NOT NULL UNIQUE,
+                SLA_Hours INTEGER NOT NULL DEFAULT 48
+            )""")
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS Complaints (
+                ComplaintID SERIAL PRIMARY KEY,
+                UserID INTEGER NOT NULL REFERENCES Users(UserID),
+                CategoryID INTEGER NOT NULL REFERENCES Categories(CategoryID),
+                Title TEXT NOT NULL,
+                Description TEXT NOT NULL,
+                Location TEXT NOT NULL,
+                Priority TEXT NOT NULL CHECK (Priority IN ('Low', 'Medium', 'High', 'Emergency')),
+                Status TEXT NOT NULL DEFAULT 'Submitted' CHECK (Status IN ('Submitted', 'Assigned', 'In Progress', 'Resolved', 'Escalated', 'Closed')),
+                AssignedTo INTEGER NULL REFERENCES Users(UserID),
+                ResolutionNotes TEXT NULL,
+                Upvotes INTEGER NOT NULL DEFAULT 0,
+                CreatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UpdatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                ResolvedAt TIMESTAMP NULL
+            )""")
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS ComplaintImages (
+                ImageID SERIAL PRIMARY KEY,
+                ComplaintID INTEGER NOT NULL REFERENCES Complaints(ComplaintID) ON DELETE CASCADE,
+                ImagePath TEXT NOT NULL,
+                UploadedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS AuditLogs (
+                LogID SERIAL PRIMARY KEY,
+                ComplaintID INTEGER NOT NULL REFERENCES Complaints(ComplaintID) ON DELETE CASCADE,
+                ChangedBy INTEGER NOT NULL REFERENCES Users(UserID),
+                OldStatus TEXT NULL,
+                NewStatus TEXT NOT NULL,
+                Remarks TEXT NULL,
+                ChangedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS Notifications (
+                NotificationID SERIAL PRIMARY KEY,
+                UserID INTEGER NOT NULL REFERENCES Users(UserID) ON DELETE CASCADE,
+                ComplaintID INTEGER NULL REFERENCES Complaints(ComplaintID) ON DELETE CASCADE,
+                Message TEXT NOT NULL,
+                IsRead BOOLEAN NOT NULL DEFAULT FALSE,
+                CreatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS Feedback (
+                FeedbackID SERIAL PRIMARY KEY,
+                ComplaintID INTEGER NOT NULL REFERENCES Complaints(ComplaintID) ON DELETE CASCADE,
+                UserID INTEGER NOT NULL REFERENCES Users(UserID),
+                Rating INTEGER NOT NULL CHECK (Rating BETWEEN 1 AND 5),
+                Comment TEXT NULL,
+                CreatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )""")
+
+            # Seed default categories if empty
+            cur.execute("SELECT COUNT(*) FROM Categories")
+            if cur.fetchone()[0] == 0:
+                default_cats = [
+                    ('Infrastructure & Maintenance', 48),
+                    ('IT & Network', 24),
+                    ('Hostel & Mess', 24),
+                    ('Cleanliness & Sanitation', 12),
+                    ('Security & Safety', 6),
+                    ('Academic & Library', 48),
+                    ('Electrical & Water', 12),
+                    ('Other', 72),
+                ]
+                for name, sla in default_cats:
+                    cur.execute(
+                        "INSERT INTO Categories (CategoryName, SLA_Hours) VALUES (%s, %s) ON CONFLICT (CategoryName) DO NOTHING",
+                        (name, sla)
+                    )
+
+            conn.commit()
+            _PG_INITIALIZED = True
+        except Exception as e:
+            conn.rollback()
+            print(f"[DB] PostgreSQL init error: {e}")
+        finally:
+            conn.close()
+
+def _adapt_postgres_sql(query, params):
+    params = list(params)
+    # 1. Strip dbo. prefix
+    query = re.sub(r'\bdbo\.', '', query, flags=re.IGNORECASE)
+
+    # 2. OUTPUT INSERTED -> RETURNING
+    output_match = re.search(r'OUTPUT\s+(.*?)\s+VALUES', query, re.IGNORECASE | re.DOTALL)
+    if output_match:
+        cols = output_match.group(1).replace('INSERTED.', '')
+        query = re.sub(r'OUTPUT\s+.*?\s+VALUES', 'VALUES', query, flags=re.IGNORECASE | re.DOTALL)
+        query = query.strip() + f' RETURNING {cols}'
+
+    # 3. SYSUTCDATETIME() -> CURRENT_TIMESTAMP
+    query = re.sub(r'SYSUTCDATETIME\(\)', 'CURRENT_TIMESTAMP', query, flags=re.IGNORECASE)
+
+    # 4. DATEDIFF(hour, start, end) -> FLOOR(EXTRACT(EPOCH FROM (end::timestamp - start::timestamp)) / 3600)
+    query = re.sub(
+        r'DATEDIFF\s*\(\s*\w+\s*,\s*([^,]+?)\s*,\s*([^)]+?)\s*\)',
+        r'FLOOR(EXTRACT(EPOCH FROM (\2::timestamp - \1::timestamp)) / 3600)',
+        query,
+        flags=re.IGNORECASE
+    )
+
+    # 5. ISNULL -> COALESCE
+    query = re.sub(r'\bISNULL\s*\(', 'COALESCE(', query, flags=re.IGNORECASE)
+
+    # 6. OFFSET ? ROWS FETCH NEXT ? ROWS ONLY -> LIMIT ? OFFSET ?
+    if re.search(r'OFFSET\s+\?\s+ROWS\s+FETCH\s+NEXT\s+\?\s+ROWS\s+ONLY', query, re.IGNORECASE):
+        query = re.sub(r'OFFSET\s+\?\s+ROWS\s+FETCH\s+NEXT\s+\?\s+ROWS\s+ONLY', 'LIMIT ? OFFSET ?', query, flags=re.IGNORECASE)
+        if len(params) >= 2:
+            params[-2], params[-1] = params[-1], params[-2]
+
+    # 7. SELECT TOP (\d+) -> SELECT ... LIMIT \1
+    if re.search(r'SELECT\s+TOP\s+\d+', query, re.IGNORECASE):
+        query = re.sub(r'SELECT\s+TOP\s+(\d+)\s+(.*)', r'SELECT \2 LIMIT \1', query, flags=re.IGNORECASE | re.DOTALL)
+
+    # 8. Replace ? placeholder with %s for psycopg2
+    query = query.replace('?', '%s')
+    return query, tuple(params)
+
 @contextmanager
 def get_db_connection():
     engine = get_engine()
-    if engine == 'mysql':
+    if engine == 'postgres':
+        import psycopg2
+        conn = psycopg2.connect(Config.DATABASE_URL)
+        try:
+            yield conn
+        finally:
+            conn.close()
+    elif engine == 'mysql':
         import pymysql
         conn = pymysql.connect(
             host=Config.MYSQL_HOST,
@@ -453,7 +626,9 @@ def get_db_connection():
 
 def query_db(query, params=(), one=False):
     engine = get_engine()
-    if engine == 'mysql':
+    if engine == 'postgres':
+        query, params = _adapt_postgres_sql(query, params)
+    elif engine == 'mysql':
         query, params = _adapt_mysql_sql(query, params)
     elif engine == 'sqlite':
         query, params = _adapt_sqlite_sql(query, params)
@@ -469,7 +644,9 @@ def query_db(query, params=(), one=False):
 
 def execute_db(query, params=(), commit=True):
     engine = get_engine()
-    if engine == 'mysql':
+    if engine == 'postgres':
+        query, params = _adapt_postgres_sql(query, params)
+    elif engine == 'mysql':
         query, params = _adapt_mysql_sql(query, params)
     elif engine == 'sqlite':
         query, params = _adapt_sqlite_sql(query, params)
@@ -495,7 +672,9 @@ def execute_transaction(operations):
         results = []
         try:
             for sql, params in operations:
-                if engine == 'mysql':
+                if engine == 'postgres':
+                    sql, params = _adapt_postgres_sql(sql, params)
+                elif engine == 'mysql':
                     sql, params = _adapt_mysql_sql(sql, params)
                 elif engine == 'sqlite':
                     sql, params = _adapt_sqlite_sql(sql, params)

@@ -20,8 +20,9 @@ class Config:
     PORT = int(os.getenv('PORT', 5000))
     DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-    # Database Engine Selection ('mysql' for XAMPP, 'mssql' for SQL Server, 'sqlite' for fallback)
+    # Database Engine Selection ('postgres' for Neon/PostgreSQL, 'mysql' for XAMPP, 'mssql' for SQL Server, 'sqlite' for fallback)
     DATABASE_ENGINE = os.getenv('DATABASE_ENGINE', 'mysql').strip().lower()
+    DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 
     # MySQL / XAMPP Database
     MYSQL_HOST = os.getenv('MYSQL_HOST', 'localhost')
