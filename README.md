@@ -2,6 +2,17 @@
 
 **Live Demo:** [https://advance-campuscare.onrender.com/](https://advance-campuscare.onrender.com/) (Hosted on Render + Neon PostgreSQL)
 
+### Quick Start (How to Run)
+- **Live:** Open [https://advance-campuscare.onrender.com/](https://advance-campuscare.onrender.com/)
+- **Local:**
+  ```bash
+  git clone https://github.com/akhileshchaubey51/Advance-CampusCare.git
+  cd Advance-CampusCare
+  pip install -r requirements.txt
+  python backend/app.py
+  ```
+  Then open `http://127.0.0.1:5000/` in your browser. *(Set `DATABASE_ENGINE=postgres` and `DATABASE_URL` in `.env` to connect to Neon PostgreSQL, or leave default for local SQLite.)*
+
 A production-ready, full-stack civic resolution system designed for college campuses. **CampusCare** empowers students to lodge grievances (hostel maintenance, electrical hazards, sanitation, IT labs, mess/canteen, and infrastructure repairs) with image proof and live progress tracking. Concurrently, it equips administrators with a control center featuring real-time KPI metrics, department SLA analytics, status transition audit trails, and report export capabilities.
 
 ---
