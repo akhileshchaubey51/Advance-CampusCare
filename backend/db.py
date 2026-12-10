@@ -17,6 +17,28 @@ _ENGINE = None  # 'mysql', 'mssql', or 'sqlite'
 _INIT_LOCK = threading.RLock()
 SQLITE_DB_PATH = str(BASE_DIR / 'backend' / 'campuscare.db')
 
+_PG_COLUMN_MAP = {
+    'userid': 'UserID', 'fullname': 'FullName', 'collegeemail': 'CollegeEmail',
+    'passwordhash': 'PasswordHash', 'role': 'Role', 'department': 'Department',
+    'course': 'Course', 'phone': 'Phone', 'profileimage': 'ProfileImage',
+    'createdat': 'CreatedAt', 'updatedat': 'UpdatedAt',
+    'categoryid': 'CategoryID', 'categoryname': 'CategoryName', 'sla_hours': 'SLA_Hours',
+    'complaintid': 'ComplaintID', 'title': 'Title', 'description': 'Description',
+    'location': 'Location', 'priority': 'Priority', 'status': 'Status',
+    'upvotes': 'Upvotes', 'latitude': 'Latitude', 'longitude': 'Longitude',
+    'imageattachmenturl': 'ImageAttachmentURL', 'assignedtouserid': 'AssignedToUserID',
+    'departmenttag': 'DepartmentTag', 'assignedat': 'AssignedAt', 'assignednotes': 'AssignedNotes',
+    'assignedtoname': 'AssignedToName', 'feedbackrating': 'FeedbackRating',
+    'feedbackcomments': 'FeedbackComments', 'rating': 'Rating', 'comments': 'Comments',
+    'studentname': 'StudentName', 'studentemail': 'StudentEmail',
+    'studentdepartment': 'StudentDepartment', 'studentphone': 'StudentPhone',
+    'notificationid': 'NotificationID', 'message': 'Message', 'isread': 'IsRead',
+    'updateid': 'UpdateID', 'updatedbyuserid': 'UpdatedByUserID',
+    'oldstatus': 'OldStatus', 'newstatus': 'NewStatus', 'remarks': 'Remarks',
+    'upvoteid': 'UpvoteID', 'total': 'Total', 'count': 'Count',
+}
+
+
 class CaseInsensitiveDict(dict):
     """Dictionary with case-insensitive key lookup for PostgreSQL lowercase column names."""
     def __init__(self, *args, **kwargs):
@@ -66,7 +88,8 @@ def dict_row(cursor, row):
         return d
     d = CaseInsensitiveDict()
     for idx, col in enumerate(cursor.description):
-        name = col[0]
+        raw_name = col[0]
+        name = _PG_COLUMN_MAP.get(raw_name.lower(), raw_name) if isinstance(raw_name, str) else raw_name
         val = row[idx]
         if isinstance(val, (datetime, date)):
             d[name] = val.isoformat()
