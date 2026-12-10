@@ -543,6 +543,7 @@ def _ensure_postgres_initialized():
                 "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS AssignedAt TIMESTAMP NULL",
                 "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS AssignedNotes TEXT NULL",
                 "ALTER TABLE Complaints DROP CONSTRAINT IF EXISTS complaints_status_check",
+                "ALTER TABLE Feedback ADD COLUMN IF NOT EXISTS Comments TEXT NULL",
             ]:
                 try:
                     cur.execute(col_sql)
@@ -649,6 +650,9 @@ def _adapt_postgres_sql(query, params):
 
     # 8. Replace ? placeholder with %s for psycopg2
     query = query.replace('?', '%s')
+    # 9. Fix PostgreSQL boolean vs integer comparisons for IsRead
+    query = re.sub(r'\bIsRead\s*=\s*0\b', 'IsRead = FALSE', query, flags=re.IGNORECASE)
+    query = re.sub(r'\bIsRead\s*=\s*1\b', 'IsRead = TRUE', query, flags=re.IGNORECASE)
     return query, tuple(params)
 
 @contextmanager
