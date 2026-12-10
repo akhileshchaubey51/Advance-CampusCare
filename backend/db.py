@@ -661,16 +661,41 @@ def _adapt_postgres_sql(query, params):
     query = re.sub(r'\bIsRead\s*=\s*1\b', 'IsRead = TRUE', query, flags=re.IGNORECASE)
     return query, tuple(params)
 
+_PG_POOL = None
+
+
+def _get_pg_pool():
+    global _PG_POOL
+    if _PG_POOL is None:
+        with _INIT_LOCK:
+            if _PG_POOL is None:
+                from psycopg2 import pool
+                _PG_POOL = pool.ThreadedConnectionPool(1, 10, dsn=Config.DATABASE_URL)
+    return _PG_POOL
+
+
 @contextmanager
 def get_db_connection():
     engine = get_engine()
     if engine == 'postgres':
-        import psycopg2
-        conn = psycopg2.connect(Config.DATABASE_URL)
+        pg_pool = _get_pg_pool()
+        conn = pg_pool.getconn()
         try:
+            if conn.closed:
+                pg_pool.putconn(conn, close=True)
+                conn = pg_pool.getconn()
             yield conn
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+            raise
         finally:
-            conn.close()
+            try:
+                pg_pool.putconn(conn, close=bool(conn.closed))
+            except Exception:
+                pass
     elif engine == 'mysql':
         import pymysql
         conn = pymysql.connect(
