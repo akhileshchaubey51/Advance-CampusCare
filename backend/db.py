@@ -534,6 +534,20 @@ def _ensure_postgres_initialized():
                 UpdatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 ResolvedAt TIMESTAMP NULL
             )""")
+            for col_sql in [
+                "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS ImageAttachmentURL TEXT NULL",
+                "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS Latitude DOUBLE PRECISION NULL",
+                "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS Longitude DOUBLE PRECISION NULL",
+                "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS AssignedToUserID INTEGER NULL",
+                "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS DepartmentTag TEXT NULL",
+                "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS AssignedAt TIMESTAMP NULL",
+                "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS AssignedNotes TEXT NULL",
+                "ALTER TABLE Complaints DROP CONSTRAINT IF EXISTS complaints_status_check",
+            ]:
+                try:
+                    cur.execute(col_sql)
+                except Exception:
+                    conn.rollback()
             cur.execute("""
             CREATE TABLE IF NOT EXISTS ComplaintImages (
                 ImageID SERIAL PRIMARY KEY,
