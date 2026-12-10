@@ -549,6 +549,14 @@ def _ensure_postgres_initialized():
                 Remarks TEXT NULL,
                 Timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             )""")
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS ComplaintUpvotes (
+                UpvoteID SERIAL PRIMARY KEY,
+                ComplaintID INTEGER NOT NULL REFERENCES Complaints(ComplaintID) ON DELETE CASCADE,
+                UserID INTEGER NOT NULL REFERENCES Users(UserID) ON DELETE CASCADE,
+                CreatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(ComplaintID, UserID)
+            )""")
             for col_sql in [
                 "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS ImageAttachmentURL TEXT NULL",
                 "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS Latitude DOUBLE PRECISION NULL",
