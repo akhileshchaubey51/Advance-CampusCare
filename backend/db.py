@@ -544,6 +544,12 @@ def _ensure_postgres_initialized():
                 "ALTER TABLE Complaints ADD COLUMN IF NOT EXISTS AssignedNotes TEXT NULL",
                 "ALTER TABLE Complaints DROP CONSTRAINT IF EXISTS complaints_status_check",
                 "ALTER TABLE Feedback ADD COLUMN IF NOT EXISTS Comments TEXT NULL",
+                "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS UserID INTEGER NULL",
+                "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS ComplaintID INTEGER NULL",
+                "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS Title TEXT NULL",
+                "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS Priority TEXT NULL",
+                "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS CategoryName TEXT NULL",
+                "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS StudentName TEXT NULL",
             ]:
                 try:
                     cur.execute(col_sql)
