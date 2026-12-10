@@ -17,12 +17,45 @@ _ENGINE = None  # 'mysql', 'mssql', or 'sqlite'
 _INIT_LOCK = threading.RLock()
 SQLITE_DB_PATH = str(BASE_DIR / 'backend' / 'campuscare.db')
 
+class CaseInsensitiveDict(dict):
+    """Dictionary with case-insensitive key lookup for PostgreSQL lowercase column names."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._lower_keys = {k.lower(): k for k in self.keys() if isinstance(k, str)}
+
+    def __getitem__(self, key):
+        if isinstance(key, str) and not super().__contains__(key):
+            actual = self._lower_keys.get(key.lower())
+            if actual is not None:
+                return super().__getitem__(actual)
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        if isinstance(key, str) and not super().__contains__(key):
+            actual = self._lower_keys.get(key.lower())
+            if actual is not None:
+                return super().get(actual, default)
+        return super().get(key, default)
+
+    def __contains__(self, key):
+        if super().__contains__(key):
+            return True
+        if isinstance(key, str):
+            return key.lower() in self._lower_keys
+        return False
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+        if isinstance(key, str):
+            self._lower_keys[key.lower()] = key
+
+
 def dict_row(cursor, row):
     """Convert cursor row object or dict into a clean JSON-serializable dictionary."""
     if row is None:
         return None
     if isinstance(row, dict):
-        d = {}
+        d = CaseInsensitiveDict()
         for k, val in row.items():
             if isinstance(val, (datetime, date)):
                 d[k] = val.isoformat()
@@ -31,7 +64,7 @@ def dict_row(cursor, row):
             else:
                 d[k] = val
         return d
-    d = {}
+    d = CaseInsensitiveDict()
     for idx, col in enumerate(cursor.description):
         name = col[0]
         val = row[idx]
