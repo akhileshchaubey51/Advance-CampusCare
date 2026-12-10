@@ -28,8 +28,13 @@ _PG_COLUMN_MAP = {
     'upvotes': 'Upvotes', 'latitude': 'Latitude', 'longitude': 'Longitude',
     'imageattachmenturl': 'ImageAttachmentURL', 'assignedtouserid': 'AssignedToUserID',
     'departmenttag': 'DepartmentTag', 'assignedat': 'AssignedAt', 'assignednotes': 'AssignedNotes',
-    'assignedtoname': 'AssignedToName', 'feedbackrating': 'FeedbackRating',
-    'feedbackcomments': 'FeedbackComments', 'rating': 'Rating', 'comments': 'Comments',
+    'assignedtoname': 'AssignedToName', 'assignedtoemail': 'AssignedToEmail',
+    'assignedtodepartment': 'AssignedToDepartment',
+    'feedbackid': 'FeedbackID', 'feedbackrating': 'FeedbackRating',
+    'feedbackcomments': 'FeedbackComments', 'feedbackdate': 'FeedbackDate',
+    'rating': 'Rating', 'comments': 'Comments',
+    'logid': 'LogID', 'previousstatus': 'PreviousStatus', 'timestamp': 'Timestamp',
+    'updatedbyname': 'UpdatedByName', 'updatedbyrole': 'UpdatedByRole',
     'studentname': 'StudentName', 'studentemail': 'StudentEmail',
     'studentdepartment': 'StudentDepartment', 'studentphone': 'StudentPhone',
     'notificationid': 'NotificationID', 'message': 'Message', 'isread': 'IsRead',
@@ -550,6 +555,8 @@ def _ensure_postgres_initialized():
                 "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS Priority TEXT NULL",
                 "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS CategoryName TEXT NULL",
                 "ALTER TABLE Notifications ADD COLUMN IF NOT EXISTS StudentName TEXT NULL",
+                "ALTER TABLE ComplaintTimeline ADD COLUMN IF NOT EXISTS PreviousStatus TEXT NULL",
+                "ALTER TABLE ComplaintTimeline ADD COLUMN IF NOT EXISTS Timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP",
             ]:
                 try:
                     cur.execute(col_sql)
