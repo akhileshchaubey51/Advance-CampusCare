@@ -289,6 +289,13 @@ async function loadStudentComplaints() {
 /**
  * Screen 1: Render All Complaints Overview Cards & Metrics Ribbon
  */
+let currentStudentStatusFilter = 'All';
+
+function filterStudentComplaintsByStatus(status) {
+  currentStudentStatusFilter = status;
+  renderComplaintsOverviewScreen();
+}
+
 function renderComplaintsOverviewScreen(metrics) {
   const container = document.getElementById('complaintsListContainer');
   if (!container || studentComplaintsCache.length === 0) return;
@@ -298,8 +305,20 @@ function renderComplaintsOverviewScreen(metrics) {
   const resolved = studentComplaintsCache.filter(c => c.Status === 'Resolved').length;
   const pending = studentComplaintsCache.filter(c => c.Status === 'Pending').length;
 
+  const filteredComplaints = currentStudentStatusFilter === 'All'
+    ? studentComplaintsCache
+    : studentComplaintsCache.filter(c => c.Status === currentStudentStatusFilter);
+
   let cardsHtml = '';
-  studentComplaintsCache.forEach(item => {
+  if (filteredComplaints.length === 0) {
+    cardsHtml = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 32px 16px; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 16px; color: #64748b; font-weight: 600;">
+        No <strong>${escapeHtml(currentStudentStatusFilter)}</strong> complaints found.
+        <button type="button" onclick="filterStudentComplaintsByStatus('All')" style="margin-left: 10px; color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; padding: 4px 12px; border-radius: 8px; cursor: pointer; font-weight: 700;">Show All</button>
+      </div>
+    `;
+  }
+  filteredComplaints.forEach(item => {
     const statusClass = item.Status.replace(/\s+/g, '-');
     const statusModClass = statusClass.toLowerCase();
     const dateStr = item.CreatedAt ? new Date(item.CreatedAt).toLocaleDateString('en-IN', {
@@ -353,10 +372,10 @@ function renderComplaintsOverviewScreen(metrics) {
   container.innerHTML = `
     <!-- Metrics Ribbon -->
     <div class="complaints-metrics-ribbon">
-      <div class="complaint-stat-pill stat-total"><span>📊</span> Total: <strong>${total}</strong></div>
-      <div class="complaint-stat-pill stat-inprogress"><span>⚡</span> In Progress: <strong>${inProgress}</strong></div>
-      <div class="complaint-stat-pill stat-resolved"><span>✓</span> Resolved: <strong>${resolved}</strong></div>
-      <div class="complaint-stat-pill stat-pending"><span>⏳</span> Pending: <strong>${pending}</strong></div>
+      <div class="complaint-stat-pill stat-total" onclick="filterStudentComplaintsByStatus('All')" style="cursor: pointer; ${currentStudentStatusFilter === 'All' ? 'outline: 2.5px solid #2563eb; transform: translateY(-1px);' : ''}" title="Show all complaints"><span>📊</span> Total: <strong>${total}</strong></div>
+      <div class="complaint-stat-pill stat-inprogress" onclick="filterStudentComplaintsByStatus('In Progress')" style="cursor: pointer; ${currentStudentStatusFilter === 'In Progress' ? 'outline: 2.5px solid #d97706; transform: translateY(-1px);' : ''}" title="Filter In Progress complaints"><span>⚡</span> In Progress: <strong>${inProgress}</strong></div>
+      <div class="complaint-stat-pill stat-resolved" onclick="filterStudentComplaintsByStatus('Resolved')" style="cursor: pointer; ${currentStudentStatusFilter === 'Resolved' ? 'outline: 2.5px solid #059669; transform: translateY(-1px);' : ''}" title="Filter Resolved complaints"><span>✓</span> Resolved: <strong>${resolved}</strong></div>
+      <div class="complaint-stat-pill stat-pending" onclick="filterStudentComplaintsByStatus('Pending')" style="cursor: pointer; ${currentStudentStatusFilter === 'Pending' ? 'outline: 2.5px solid #dc2626; transform: translateY(-1px);' : ''}" title="Filter Pending complaints"><span>⏳</span> Pending: <strong>${pending}</strong></div>
     </div>
 
     <!-- Cards Scroll Container -->
@@ -1938,6 +1957,66 @@ const STUDENT_KIET_BUILDINGS = {
     icon: "🍽️",
     coords: [28.7537, 77.4982],
     desc: "Central Food Court, Nescafe Corner & Student Recreation"
+  },
+  block_cd: {
+    name: "Block C & D (Classrooms)",
+    icon: "🏫",
+    coords: [28.7532, 77.4986],
+    desc: "Academic Block C & D (Lecture Halls, Labs & Faculty Cabins)"
+  },
+  block_e: {
+    name: "Block E (MCA / M.Tech)",
+    icon: "💻",
+    coords: [28.7527, 77.4978],
+    desc: "MCA & M.Tech Department Classrooms & Computer Labs"
+  },
+  mech_workshop: {
+    name: "Mechanical Workshop",
+    icon: "⚙️",
+    coords: [28.7518, 77.4972],
+    desc: "Central Mechanical & Civil Engineering Workshop"
+  },
+  sports_ground: {
+    name: "Sports Ground & Field",
+    icon: "🏟️",
+    coords: [28.7550, 77.4985],
+    desc: "Main Cricket / Football Ground, Basketball & Athletics Track"
+  },
+  campus_temple: {
+    name: "Campus Temple (Mandir)",
+    icon: "🛕",
+    coords: [28.7515, 77.4962],
+    desc: "KIET Campus Temple & Peaceful Garden Area"
+  },
+  parking_zone: {
+    name: "Main Parking Area",
+    icon: "🅿️",
+    coords: [28.7510, 77.4978],
+    desc: "Student & Faculty Two-Wheeler / Four-Wheeler Parking"
+  },
+  main_gate: {
+    name: "Main Gate & Security",
+    icon: "🚧",
+    coords: [28.7504, 77.4973],
+    desc: "KIET Main Entrance Gate, Security Cabin & Visitor Desk"
+  },
+  gargi_hostel: {
+    name: "Gargi Girls Hostel",
+    icon: "🏠",
+    coords: [28.7552, 77.4960],
+    desc: "Gargi Girls Hostel Block & Mess Facility"
+  },
+  cv_raman: {
+    name: "C.V. Raman Hostel",
+    icon: "🏢",
+    coords: [28.7547, 77.4974],
+    desc: "C.V. Raman & Aryabhatta Hostel Wing"
+  },
+  medical_room: {
+    name: "Medical Dispensary",
+    icon: "🏥",
+    coords: [28.7525, 77.4968],
+    desc: "Campus Medical Room, First-Aid & Health Care Center"
   }
 };
 
