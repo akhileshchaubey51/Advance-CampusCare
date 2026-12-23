@@ -436,12 +436,64 @@ def create_complaint():
             unique_name = f"{uuid.uuid4().hex[:12]}_{safe_name}"
             save_path = os.path.join(Config.UPLOAD_FOLDER, unique_name)
             image_file.save(save_path)
-            image_url = f"/uploads/{unique_name}"
+            image_url = _upload_to_cloudinary(save_path, unique_name) or f"/uploads/{unique_name}"
         except Exception as e:
-            return jsonify({
-                'success': False,
-                'message': f'Failed to store uploaded image: {str(e)}'
-            }), 500
+        return jsonify({
+            'success': False,
+            'message': f'Failed to store uploaded image: {str(e)}'
+        }), 500
+
+
+def _upload_to_cloudinary(file_path, public_id):
+    """Upload file to Cloudinary via REST API if env vars are configured; return secure_url or None."""
+    cloud_name = os.environ.get('CLOUDINARY_CLOUD_NAME', '').strip()
+    api_key = os.environ.get('CLOUDINARY_API_KEY', '').strip()
+    api_secret = os.environ.get('CLOUDINARY_API_SECRET', '').strip()
+    if not (cloud_name and api_key and api_secret):
+        return None
+
+    try:
+        import time
+        import hashlib
+        import json
+        import urllib.request
+
+        timestamp = str(int(time.time()))
+        params_to_sign = f"folder=campuscare&public_id={public_id}&timestamp={timestamp}{api_secret}"
+        signature = hashlib.sha1(params_to_sign.encode('utf-8')).hexdigest()
+
+        boundary = f"----CampusCareBoundary{uuid.uuid4().hex}"
+        with open(file_path, 'rb') as f:
+            file_bytes = f.read()
+
+        fields = {
+            'api_key': api_key,
+            'timestamp': timestamp,
+            'folder': 'campuscare',
+            'public_id': public_id,
+            'signature': signature
+        }
+
+        body = bytearray()
+        for k, v in fields.items():
+            body.extend(f"--{boundary}\r\n".encode('utf-8'))
+            body.extend(f'Content-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode('utf-8'))
+
+        body.extend(f"--{boundary}\r\n".encode('utf-8'))
+        body.extend(f'Content-Disposition: form-data; name="file"; filename="{os.path.basename(file_path)}"\r\n'.encode('utf-8'))
+        body.extend(b'Content-Type: application/octet-stream\r\n\r\n')
+        body.extend(file_bytes)
+        body.extend(f"\r\n--{boundary}--\r\n".encode('utf-8'))
+
+        url = f"https://api.cloudinary.com/v1_1/{cloud_name}/auto/upload"
+        req = urllib.request.Request(url, data=bytes(body), method='POST')
+        req.add_header('Content-Type', f'multipart/form-data; boundary={boundary}')
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            result = json.loads(resp.read().decode('utf-8'))
+            return result.get('secure_url')
+    except Exception as e:
+        print(f"[CLOUDINARY WARNING] Fallback to local storage: {e}")
+        return None
 
     # Auto-Escalation Emergency Hazard Keyword Detection
     full_text = f"{title.lower()} {description.lower()}"
