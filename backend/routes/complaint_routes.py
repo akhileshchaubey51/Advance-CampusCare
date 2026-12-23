@@ -342,8 +342,6 @@ def get_categories():
     categories = query_db("SELECT CategoryID, CategoryName, SLA_Hours FROM dbo.Categories ORDER BY CategoryID ASC")
     return jsonify({'success': True, 'categories': categories})
 
-@complaint_bp.route('/complaints/create', methods=['POST'])
-@token_required
 def _upload_to_cloudinary(file_path, public_id):
     """Upload file to Cloudinary via REST API if env vars are configured; return secure_url or None."""
     cloud_name = os.environ.get('CLOUDINARY_CLOUD_NAME', '').strip()
@@ -396,6 +394,8 @@ def _upload_to_cloudinary(file_path, public_id):
         return None
 
 
+@complaint_bp.route('/complaints/create', methods=['POST'])
+@token_required
 def create_complaint():
     # Support both multipart/form-data and JSON
     if request.is_json:
