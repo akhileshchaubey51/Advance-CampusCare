@@ -2266,6 +2266,9 @@ function filterAdminMap(status, btnElement) {
 
   if (status === 'all') {
     renderAdminMapPins(adminMapComplaints);
+  } else if (status === 'Emergency') {
+    const filtered = adminMapComplaints.filter(c => c.Priority === 'Emergency');
+    renderAdminMapPins(filtered);
   } else {
     const filtered = adminMapComplaints.filter(c => c.Status === status);
     renderAdminMapPins(filtered);
