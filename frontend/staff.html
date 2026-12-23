@@ -29,16 +29,15 @@
     button, input, select, textarea {
       font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     }
-    /* Dark Charcoal & Lime Green Header */
     .staff-top-banner {
-      background: #2f362e !important;
+      background: #475569 !important;
       font-size: 14px !important;
     }
     .staff-navbar {
       min-height: 76px !important;
       padding: 10px 20px !important;
       border-bottom: 3px solid #84cc16 !important;
-      background: #434b42 !important;
+      background: #64748b !important;
       color: #ffffff !important;
     }
     .staff-brand-title {
@@ -48,21 +47,21 @@
       letter-spacing: 0.02em;
     }
     .staff-brand-sub {
-      color: #d9f99d !important;
+      color: #ecfccb !important;
       font-size: 13px !important;
     }
     .staff-hero-card {
-      background: linear-gradient(135deg, #3b433a 0%, #434b42 60%, #4d594b 100%) !important;
+      background: linear-gradient(135deg, #475569 0%, #64748b 60%, #7c8b9e 100%) !important;
       border-left: 5px solid #84cc16 !important;
       border-radius: 14px !important;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
     }
     .staff-kpi-card {
-      background: #434b42 !important;
+      background: #64748b !important;
       color: #ffffff !important;
       border-radius: 12px !important;
-      border: 1px solid #525c50 !important;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12) !important;
+      border: 1px solid #94a3b8 !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
       transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
     .staff-kpi-card * {
@@ -84,8 +83,8 @@
     .staff-left-sidebar {
       width: 265px;
       flex-shrink: 0;
-      background: #434b42;
-      border-right: 1px solid #323931;
+      background: #64748b;
+      border-right: 1px solid #475569;
       padding: 18px 0;
       display: flex;
       flex-direction: column;
@@ -244,6 +243,9 @@
         </button>
         <button type="button" class="sidebar-nav-btn" onclick="staffSidebarNavigate('department', this)">
           <span>🏢</span> All Department Issues
+        </button>
+        <button type="button" class="sidebar-nav-btn" onclick="staffSidebarNavigate('map', this)">
+          <span>🗺️</span> KIET Map View
         </button>
 
         <div class="sidebar-section-label">Alerts &amp; Tools</div>
@@ -634,11 +636,16 @@
         <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0f172a;">👤 My Staff Profile</h3>
         <button type="button" onclick="closeStaffProfileModal()" style="border: none; background: #f1f5f9; width: 30px; height: 30px; border-radius: 50%; font-weight: 800; cursor: pointer;">✕</button>
       </div>
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 14px;">
         <div style="font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase;">Full Name</div>
         <div id="modalStaffName" style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 10px;">Staff In-Charge</div>
         <div style="font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase;">Department / Role</div>
         <div id="modalStaffDept" style="font-size: 14px; font-weight: 600; color: #047857;">Technical Maintenance</div>
+      </div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+        <div style="font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">🔒 Change Password</div>
+        <input type="password" id="staffNewPassword" placeholder="Enter new password (min 6 chars)" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13.5px; margin-bottom: 8px; box-sizing: border-box;">
+        <button type="button" onclick="handleStaffPasswordChange()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: none; background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;">Update Password</button>
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 10px;">
         <button type="button" onclick="closeStaffProfileModal()" style="padding: 9px 16px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer;">Close</button>
