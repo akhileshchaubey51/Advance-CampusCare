@@ -2051,6 +2051,66 @@ const KIET_BUILDINGS = {
     icon: "🍽️",
     coords: [28.7537, 77.4982],
     desc: "Central Food Court, Nescafe Corner & Student Recreation"
+  },
+  block_cd: {
+    name: "Block C & D (Classrooms)",
+    icon: "🏫",
+    coords: [28.7532, 77.4986],
+    desc: "Academic Block C & D (Lecture Halls, Labs & Faculty Cabins)"
+  },
+  block_e: {
+    name: "Block E (MCA / M.Tech)",
+    icon: "💻",
+    coords: [28.7527, 77.4978],
+    desc: "MCA & M.Tech Department Classrooms & Computer Labs"
+  },
+  mech_workshop: {
+    name: "Mechanical Workshop",
+    icon: "⚙️",
+    coords: [28.7518, 77.4972],
+    desc: "Central Mechanical & Civil Engineering Workshop"
+  },
+  sports_ground: {
+    name: "Sports Ground & Field",
+    icon: "🏟️",
+    coords: [28.7550, 77.4985],
+    desc: "Main Cricket / Football Ground, Basketball & Athletics Track"
+  },
+  campus_temple: {
+    name: "Campus Temple (Mandir)",
+    icon: "🛕",
+    coords: [28.7515, 77.4962],
+    desc: "KIET Campus Temple & Peaceful Garden Area"
+  },
+  parking_zone: {
+    name: "Main Parking Area",
+    icon: "🅿️",
+    coords: [28.7510, 77.4978],
+    desc: "Student & Faculty Two-Wheeler / Four-Wheeler Parking"
+  },
+  main_gate: {
+    name: "Main Gate & Security",
+    icon: "🚧",
+    coords: [28.7504, 77.4973],
+    desc: "KIET Main Entrance Gate, Security Cabin & Visitor Desk"
+  },
+  gargi_hostel: {
+    name: "Gargi Girls Hostel",
+    icon: "🏠",
+    coords: [28.7552, 77.4960],
+    desc: "Gargi Girls Hostel Block & Mess Facility"
+  },
+  cv_raman: {
+    name: "C.V. Raman Hostel",
+    icon: "🏢",
+    coords: [28.7547, 77.4974],
+    desc: "C.V. Raman & Aryabhatta Hostel Wing"
+  },
+  medical_room: {
+    name: "Medical Dispensary",
+    icon: "🏥",
+    coords: [28.7525, 77.4968],
+    desc: "Campus Medical Room, First-Aid & Health Care Center"
   }
 };
 
