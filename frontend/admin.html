@@ -545,6 +545,17 @@
                 <option value="Low">Low</option>
               </select>
             </div>
+
+            <!-- Quick Priority & Most Upvoted Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2 pt-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Quick Filter:</span>
+              <button type="button" onclick="filterAdminByPriority('all')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition-colors">All</button>
+              <button type="button" onclick="filterAdminByPriority('Emergency')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors">🚨 Emergency</button>
+              <button type="button" onclick="filterAdminByPriority('High')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition-colors">🔴 High</button>
+              <button type="button" onclick="filterAdminByPriority('Medium')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors">🟡 Medium</button>
+              <button type="button" onclick="filterAdminByPriority('Low')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">🟢 Low</button>
+              <button type="button" id="admin-most-upvoted-btn" onclick="toggleAdminSortByUpvotes()" class="px-3 py-1.5 text-xs font-bold rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors">🔥 Most Upvoted</button>
+            </div>
           </div>
 
           <!-- Table Data -->

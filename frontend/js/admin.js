@@ -72,6 +72,35 @@ async function fetchAndRenderStats() {
   renderDepartmentChart(departments);
 }
 
+let adminSortByUpvotes = false;
+
+function filterAdminByPriority(priority) {
+  const prioritySelect = document.getElementById('admin-filter-priority');
+  if (prioritySelect) {
+    prioritySelect.value = priority;
+  }
+  loadAdminComplaints(1);
+  const tableEl = document.getElementById('admin-complaints-table');
+  if (tableEl) {
+    tableEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function toggleAdminSortByUpvotes() {
+  adminSortByUpvotes = !adminSortByUpvotes;
+  const btn = document.getElementById('admin-most-upvoted-btn');
+  if (btn) {
+    if (adminSortByUpvotes) {
+      btn.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-600', 'text-white');
+      btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+    } else {
+      btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-600', 'text-white');
+      btn.classList.add('bg-indigo-50', 'text-indigo-700');
+    }
+  }
+  loadAdminComplaints(1);
+}
+
 function filterAdminByKpiStatus(status) {
   const statusSelect = document.getElementById('admin-filter-status');
   if (statusSelect) {
@@ -241,6 +270,9 @@ async function loadAdminComplaints(page = 1) {
   }
 
   const { complaints, pagination } = res.data;
+  if (adminSortByUpvotes && Array.isArray(complaints)) {
+    complaints.sort((a, b) => (b.Upvotes || 0) - (a.Upvotes || 0));
+  }
 
   // Update Pagination Controls
   document.getElementById('admin-page-info').innerText = `Page ${pagination.page} of ${pagination.total_pages} (${pagination.total_records} records)`;
