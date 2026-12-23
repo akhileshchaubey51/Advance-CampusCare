@@ -549,12 +549,12 @@
             <!-- Quick Priority & Most Upvoted Filter Pills -->
             <div class="flex flex-wrap items-center gap-2 pt-2">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Quick Filter:</span>
-              <button type="button" onclick="filterAdminByPriority('all')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition-colors">All</button>
-              <button type="button" onclick="filterAdminByPriority('Emergency')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors">🚨 Emergency</button>
-              <button type="button" onclick="filterAdminByPriority('High')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition-colors">🔴 High</button>
-              <button type="button" onclick="filterAdminByPriority('Medium')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors">🟡 Medium</button>
-              <button type="button" onclick="filterAdminByPriority('Low')" class="px-3 py-1.5 text-xs font-bold rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">🟢 Low</button>
-              <button type="button" id="admin-most-upvoted-btn" onclick="toggleAdminSortByUpvotes()" class="px-3 py-1.5 text-xs font-bold rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors">🔥 Most Upvoted</button>
+              <button type="button" onclick="filterAdminByPriority('all')" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition-colors">All</button>
+              <button type="button" onclick="filterAdminByPriority('Emergency')" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors">🚨 Emergency</button>
+              <button type="button" onclick="filterAdminByPriority('High')" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition-colors">🔴 High</button>
+              <button type="button" onclick="filterAdminByPriority('Medium')" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-colors">🟡 Medium</button>
+              <button type="button" onclick="filterAdminByPriority('Low')" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">🟢 Low</button>
+              <button type="button" id="admin-most-upvoted-btn" onclick="toggleAdminSortByUpvotes()" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors">🔥 Most Upvoted</button>
             </div>
           </div>
 
@@ -694,18 +694,15 @@
       </div> <!-- End of admin-section-files -->
 
       <!-- SECTION 4: INTERACTIVE KIET CAMPUS 2D MAP (Toggled via Tab) -->
-      <div id="admin-section-map" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden p-6">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-xl">🗺️</span>
-                <h3 class="text-xl font-black text-slate-900 font-display">
-                  KIET Campus Geographic Issue Map
-                </h3>
-                <span id="admin-map-badge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">Live Pins</span>
-              </div>
-              <p class="text-sm text-slate-600 mt-1">Real-time geospatial layout of active and resolved issues across academic and hostel premises.</p>
+      <div id="admin-section-map" class="hidden space-y-2">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden p-3 sm:p-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-lg">🗺️</span>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 font-display">
+                KIET Campus Geographic Issue Map
+              </h3>
+              <span id="admin-map-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">Live Pins</span>
             </div>
             
             <!-- Map Layers & Actions (Matching Mobile Satellite View) -->
@@ -735,7 +732,7 @@
           </div>
 
           <!-- Map Element -->
-          <div id="adminCampusLeafletMap" style="height: 560px; width: 100%; border-radius: 16px; border: 1.5px solid #cbd5e1; margin-top: 14px; box-shadow: inset 0 2px 6px rgba(0,0,0,0.06); position: relative; z-index: 1;"></div>
+          <div id="adminCampusLeafletMap" style="height: calc(100vh - 210px); min-height: 620px; width: 100%; border-radius: 16px; border: 1.5px solid #cbd5e1; margin-top: 10px; box-shadow: inset 0 2px 6px rgba(0,0,0,0.06); position: relative; z-index: 1;"></div>
 
           <!-- Quick Building View Bar (Matching Photo) -->
           <div class="pt-4 border-t border-slate-100 space-y-2">
