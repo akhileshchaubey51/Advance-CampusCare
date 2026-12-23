@@ -601,9 +601,9 @@
       const dCtx = document.getElementById('staffDoughnutChart');
       if (!window.Chart) return;
 
-      const pending = parseInt(document.getElementById('kpiPending')?.innerText || '0', 10) || 0;
-      const inProgress = parseInt(document.getElementById('kpiInProgress')?.innerText || '0', 10) || 0;
-      const resolved = parseInt(document.getElementById('kpiResolved')?.innerText || '0', 10) || 0;
+      const pending = parseInt(document.getElementById('kpiMyPending')?.innerText || '0', 10) || 0;
+      const inProgress = parseInt(document.getElementById('kpiMyInProgress')?.innerText || '0', 10) || 0;
+      const resolved = parseInt(document.getElementById('kpiMyResolved')?.innerText || '0', 10) || 0;
 
       if (ctx) {
         if (staffChartInstance) staffChartInstance.destroy();
@@ -659,7 +659,7 @@
     }
     setTimeout(renderStaffAssessmentChart, 1200);
     // Re-render charts automatically whenever KPI numbers update from API
-    ['kpiPending', 'kpiInProgress', 'kpiResolved'].forEach(id => {
+    ['kpiMyPending', 'kpiMyInProgress', 'kpiMyResolved'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         new MutationObserver(() => renderStaffAssessmentChart()).observe(el, { childList: true, characterData: true, subtree: true });
