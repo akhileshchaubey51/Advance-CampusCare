@@ -658,6 +658,13 @@
       }
     }
     setTimeout(renderStaffAssessmentChart, 1200);
+    // Re-render charts automatically whenever KPI numbers update from API
+    ['kpiPending', 'kpiInProgress', 'kpiResolved'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        new MutationObserver(() => renderStaffAssessmentChart()).observe(el, { childList: true, characterData: true, subtree: true });
+      }
+    });
 
     // Sync sidebar profile with navbar profile once loaded
     setInterval(() => {
