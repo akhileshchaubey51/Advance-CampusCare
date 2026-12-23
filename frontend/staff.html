@@ -231,6 +231,25 @@
 
     <!-- Main Container -->
     <main class="staff-main-container">
+      <!-- Staff Dashboard & Analytics Section (Default View) -->
+      <section id="sectionStaffAssessment" style="display: block; margin: 0 0 22px 0;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
+          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);">
+            <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #0f172a;">📊 Task Status Breakdown</h3>
+            <p style="margin: 0 0 14px; font-size: 12.5px; color: #64748b;">Live count of Pending, In Progress &amp; Resolved tasks</p>
+            <div style="height: 240px; position: relative;">
+              <canvas id="staffAssessmentChart"></canvas>
+            </div>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);">
+            <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #0f172a;">🎯 Resolution Progress</h3>
+            <p style="margin: 0 0 14px; font-size: 12.5px; color: #64748b;">Overall completion ratio across assigned grievances</p>
+            <div style="height: 240px; position: relative;">
+              <canvas id="staffDoughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
 
     <!-- Hero Welcome Banner -->
     <section class="staff-hero-card">
@@ -467,26 +486,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Staff Dashboard & Analytics Section (Default View) -->
-  <section id="sectionStaffAssessment" style="display: block; max-width: 1160px; margin: 20px auto; padding: 0 16px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);">
-        <h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 800; color: #0f172a;">📊 Task Status Breakdown</h3>
-        <p style="margin: 0 0 16px; font-size: 13px; color: #64748b;">Live count of Pending, In Progress &amp; Resolved tasks</p>
-        <div style="height: 260px; position: relative;">
-          <canvas id="staffAssessmentChart"></canvas>
-        </div>
-      </div>
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);">
-        <h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 800; color: #0f172a;">🎯 Resolution Progress</h3>
-        <p style="margin: 0 0 16px; font-size: 13px; color: #64748b;">Overall completion ratio across assigned grievances</p>
-        <div style="height: 260px; position: relative;">
-          <canvas id="staffDoughnutChart"></canvas>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <script>
     function toggleStaffSidebar() {
