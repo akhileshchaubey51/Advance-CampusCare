@@ -12,6 +12,8 @@
   
   <link rel="stylesheet" href="/page-transitions.css">
   <link rel="stylesheet" href="/staff.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -372,6 +374,21 @@
       </div>
     </section>
 
+    <!-- KIET Map View Section (Toggled via Sidebar) -->
+    <section id="sectionStaffMap" style="display: none; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.05);">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+        <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0f172a;">🗺️ KIET Campus Live Issue Map</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" onclick="filterStaffMap('all', this)" class="staff-map-filter-btn" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #64748b; background: #64748b; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;">All</button>
+          <button type="button" onclick="filterStaffMap('Pending', this)" class="staff-map-filter-btn" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer;">🔴 Pending</button>
+          <button type="button" onclick="filterStaffMap('In Progress', this)" class="staff-map-filter-btn" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer;">🟡 In Progress</button>
+          <button type="button" onclick="filterStaffMap('Resolved', this)" class="staff-map-filter-btn" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer;">🟢 Resolved</button>
+          <button type="button" onclick="filterStaffMap('Emergency', this)" class="staff-map-filter-btn" style="padding: 6px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer;">🚨 Emergency</button>
+        </div>
+      </div>
+      <div id="staffCampusLeafletMap" style="height: calc(100vh - 240px); min-height: 500px; width: 100%; border-radius: 12px; border: 1px solid #cbd5e1; margin-top: 12px;"></div>
+    </section>
+
     <section id="sectionMyTasks" class="staff-section-view" style="display: none;">
       <div class="section-filter-bar">
         <div class="filter-title-group">
@@ -537,6 +554,7 @@
       if (btnEl) btnEl.classList.add('active');
 
       const assessmentEl = document.getElementById('sectionStaffAssessment');
+      const mapEl = document.getElementById('sectionStaffMap');
       const heroEl = document.querySelector('.staff-hero-card');
       const kpiEl = document.querySelector('.staff-kpi-grid');
       const myTasksEl = document.getElementById('sectionMyTasks');
@@ -546,13 +564,23 @@
         if (heroEl) heroEl.style.display = '';
         if (kpiEl) kpiEl.style.display = '';
         if (assessmentEl) assessmentEl.style.display = 'block';
+        if (mapEl) mapEl.style.display = 'none';
         if (myTasksEl) myTasksEl.style.display = 'none';
         if (allIssuesEl) allIssuesEl.style.display = 'none';
         renderStaffAssessmentChart();
+      } else if (target === 'map') {
+        if (heroEl) heroEl.style.display = 'none';
+        if (kpiEl) kpiEl.style.display = 'none';
+        if (assessmentEl) assessmentEl.style.display = 'none';
+        if (myTasksEl) myTasksEl.style.display = 'none';
+        if (allIssuesEl) allIssuesEl.style.display = 'none';
+        if (mapEl) mapEl.style.display = 'block';
+        initStaffCampusMap();
       } else {
         if (heroEl) heroEl.style.display = 'none';
         if (kpiEl) kpiEl.style.display = 'none';
         if (assessmentEl) assessmentEl.style.display = 'none';
+        if (mapEl) mapEl.style.display = 'none';
         if (typeof switchStaffTab === 'function') {
           switchStaffTab(target === 'department' ? 'all-issues' : 'my-tasks');
         }
@@ -667,6 +695,61 @@
       const m = document.getElementById('staffProfileModal');
       if (m) m.style.display = 'none';
     }
+    let staffMapInstance = null;
+    let staffMapMarkers = null;
+    let staffMapComplaints = [];
+
+    async function initStaffCampusMap() {
+      const container = document.getElementById('staffCampusLeafletMap');
+      if (!container || !window.L) return;
+      if (!staffMapInstance) {
+        staffMapInstance = L.map('staffCampusLeafletMap', { center: [28.75330, 77.49730], zoom: 17 });
+        L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+          subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+          maxZoom: 20
+        }).addTo(staffMapInstance);
+        staffMapMarkers = L.layerGroup().addTo(staffMapInstance);
+      }
+      setTimeout(() => staffMapInstance.invalidateSize(), 150);
+      try {
+        const res = await fetch('/api/complaints/map-feed');
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.complaints)) {
+          staffMapComplaints = data.complaints;
+          renderStaffMapPins(staffMapComplaints);
+        }
+      } catch (e) { console.warn('Staff map feed error:', e); }
+    }
+
+    function renderStaffMapPins(list) {
+      if (!staffMapMarkers) return;
+      staffMapMarkers.clearLayers();
+      list.forEach((c, idx) => {
+        const lat = parseFloat(c.Latitude) || (28.7533 + ((idx % 5) - 2) * 0.0004);
+        const lng = parseFloat(c.Longitude) || (77.4973 + ((idx % 4) - 1.5) * 0.0004);
+        const color = c.Status === 'Resolved' ? '#10b981' : (c.Status === 'In Progress' ? '#f59e0b' : '#ef4444');
+        L.circleMarker([lat, lng], { radius: 8, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.9 })
+          .bindPopup(`<strong>#TKT-${c.ComplaintID}</strong><br>${c.Title || ''}<br><em>${c.Status} • ${c.Priority}</em>`)
+          .addTo(staffMapMarkers);
+      });
+    }
+
+    function filterStaffMap(status, btnEl) {
+      document.querySelectorAll('.staff-map-filter-btn').forEach(b => {
+        b.style.background = '#fff';
+        b.style.color = '#334155';
+        b.style.borderColor = '#cbd5e1';
+      });
+      if (btnEl) {
+        btnEl.style.background = '#64748b';
+        btnEl.style.color = '#fff';
+        btnEl.style.borderColor = '#64748b';
+      }
+      if (status === 'all') renderStaffMapPins(staffMapComplaints);
+      else if (status === 'Emergency') renderStaffMapPins(staffMapComplaints.filter(c => c.Priority === 'Emergency'));
+      else renderStaffMapPins(staffMapComplaints.filter(c => c.Status === status));
+    }
+
     // Sync sidebar notification badge with staffNotifBadge
     setInterval(() => {
       const topBadge = document.getElementById('staffNotifBadge');
