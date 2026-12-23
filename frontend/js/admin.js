@@ -72,6 +72,21 @@ async function fetchAndRenderStats() {
   renderDepartmentChart(departments);
 }
 
+function filterAdminByKpiStatus(status) {
+  const statusSelect = document.getElementById('admin-filter-status');
+  if (statusSelect) {
+    statusSelect.value = status;
+  }
+  if (typeof switchAdminTab === 'function') {
+    switchAdminTab('grievances');
+  }
+  loadAdminComplaints(1);
+  const tableEl = document.getElementById('admin-complaints-table');
+  if (tableEl) {
+    tableEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 // Chart 1: Categories Bar Chart
 function renderCategoryChart(data) {
   const ctx = document.getElementById('chart-categories');
@@ -105,8 +120,10 @@ function renderCategoryChart(data) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { position: 'top', labels: { font: { size: 11, family: 'Inter, system-ui' } } }
+        legend: { position: 'top', labels: { font: { size: 11, family: 'Inter, system-ui' } } },
+        tooltip: { enabled: true }
       },
       scales: {
         y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } } },
