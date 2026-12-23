@@ -184,10 +184,6 @@
       </div>
 
       <div class="staff-nav-actions">
-        <!-- Sidebar On/Off Icon Toggle -->
-        <button type="button" id="staffSidebarToggleBtn" class="sidebar-toggle-btn" onclick="toggleStaffSidebar()" title="Show / Hide Left Sidebar">
-          ☰
-        </button>
         <!-- Notification Bell with Dropdown Drawer -->
         <div class="staff-notif-wrapper">
           <button type="button" id="staffNotifBtn" class="staff-notif-btn" onclick="toggleStaffNotifDrawer()" title="View Notifications">
@@ -207,17 +203,17 @@
           </div>
         </div>
 
-        <!-- Staff Profile Badge -->
-        <div class="staff-profile-chip">
-          <img id="staffAvatarImg" src="/profile images/image13.jpg" alt="Staff Avatar" class="staff-avatar">
+        <!-- Staff Profile Badge (Compact) -->
+        <div class="staff-profile-chip" style="padding: 5px 10px; gap: 8px;">
+          <img id="staffAvatarImg" src="/profile images/image13.jpg" alt="Staff Avatar" class="staff-avatar" style="width: 30px; height: 30px;">
           <div class="staff-profile-meta">
-            <div id="staffFullName" class="staff-name">Loading Staff...</div>
-            <div id="staffDeptRole" class="staff-dept">Department In-Charge</div>
+            <div id="staffFullName" class="staff-name" style="font-size: 13px; white-space: nowrap;">Loading...</div>
+            <div id="staffDeptRole" class="staff-dept" style="display: none;">Department In-Charge</div>
           </div>
         </div>
 
         <!-- Logout Button -->
-        <button type="button" class="staff-logout-btn" onclick="logoutStaff()">
+        <button type="button" class="staff-logout-btn" onclick="logoutStaff()" style="padding: 9px 18px; font-size: 14px; font-weight: 800;">
           Sign Out &rarr;
         </button>
       </div>
@@ -228,7 +224,12 @@
   <div class="staff-layout-shell">
     <aside id="staffLeftSidebar" class="staff-left-sidebar">
       <div>
-        <div class="sidebar-section-label">Operations</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 14px 8px;">
+          <span class="sidebar-section-label" style="margin: 0; padding: 0;">Operations</span>
+          <button type="button" id="staffSidebarToggleBtn" class="sidebar-toggle-btn" onclick="toggleStaffSidebar()" title="Hide Sidebar" style="width: 32px; height: 32px; font-size: 16px;">
+            ☰
+          </button>
+        </div>
         <button type="button" class="sidebar-nav-btn active" onclick="staffSidebarNavigate('assessment', this)">
           <span>📊</span> Dashboard
         </button>
@@ -261,25 +262,6 @@
 
     <!-- Main Container -->
     <main class="staff-main-container">
-      <!-- Staff Dashboard & Analytics Section (Default View) -->
-      <section id="sectionStaffAssessment" style="display: block; margin: 0 0 22px 0;">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);">
-            <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #0f172a;">📊 Task Status Breakdown</h3>
-            <p style="margin: 0 0 14px; font-size: 12.5px; color: #64748b;">Live count of Pending, In Progress &amp; Resolved tasks</p>
-            <div style="height: 240px; position: relative;">
-              <canvas id="staffAssessmentChart"></canvas>
-            </div>
-          </div>
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);">
-            <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #0f172a;">🎯 Resolution Progress</h3>
-            <p style="margin: 0 0 14px; font-size: 12.5px; color: #64748b;">Overall completion ratio across assigned grievances</p>
-            <div style="height: 240px; position: relative;">
-              <canvas id="staffDoughnutChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </section>
 
     <!-- Hero Welcome Banner -->
     <section class="staff-hero-card">
@@ -363,6 +345,26 @@
     </section>
 
     <!-- TAB 1: MY ASSIGNED TASKS (ACTIONABLE) -->
+    <!-- Staff Dashboard Charts (Below Welcome & KPIs) -->
+    <section id="sectionStaffAssessment" style="display: block; margin: 0 0 22px 0;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);">
+          <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #0f172a;">📊 Task Status Breakdown</h3>
+          <p style="margin: 0 0 14px; font-size: 12.5px; color: #64748b;">Live count of Pending, In Progress &amp; Resolved tasks</p>
+          <div style="height: 240px; position: relative;">
+            <canvas id="staffAssessmentChart"></canvas>
+          </div>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);">
+          <h3 style="margin: 0 0 4px; font-size: 16px; font-weight: 800; color: #0f172a;">🎯 Resolution Progress</h3>
+          <p style="margin: 0 0 14px; font-size: 12.5px; color: #64748b;">Overall completion ratio across assigned grievances</p>
+          <div style="height: 240px; position: relative;">
+            <canvas id="staffDoughnutChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="sectionMyTasks" class="staff-section-view" style="display: none;">
       <div class="section-filter-bar">
         <div class="filter-title-group">
@@ -528,15 +530,21 @@
       if (btnEl) btnEl.classList.add('active');
 
       const assessmentEl = document.getElementById('sectionStaffAssessment');
+      const heroEl = document.querySelector('.staff-hero-card');
+      const kpiEl = document.querySelector('.staff-kpi-grid');
       const myTasksEl = document.getElementById('sectionMyTasks');
       const allIssuesEl = document.getElementById('sectionAllIssues');
 
       if (target === 'assessment') {
+        if (heroEl) heroEl.style.display = '';
+        if (kpiEl) kpiEl.style.display = '';
+        if (assessmentEl) assessmentEl.style.display = 'block';
         if (myTasksEl) myTasksEl.style.display = 'none';
         if (allIssuesEl) allIssuesEl.style.display = 'none';
-        if (assessmentEl) assessmentEl.style.display = 'block';
         renderStaffAssessmentChart();
       } else {
+        if (heroEl) heroEl.style.display = 'none';
+        if (kpiEl) kpiEl.style.display = 'none';
         if (assessmentEl) assessmentEl.style.display = 'none';
         if (typeof switchStaffTab === 'function') {
           switchStaffTab(target === 'department' ? 'all' : 'my');
