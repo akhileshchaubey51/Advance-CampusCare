@@ -89,11 +89,17 @@
       padding: 18px 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: all 0.25s ease;
+      justify-content: flex-start;
+      transition: width 0.25s ease;
     }
     .staff-left-sidebar.collapsed {
-      display: none;
+      width: 58px;
+      overflow: hidden;
+    }
+    .staff-left-sidebar.collapsed .sidebar-section-label,
+    .staff-left-sidebar.collapsed .sidebar-nav-btn,
+    .staff-left-sidebar.collapsed #sidebarProfileBox {
+      display: none !important;
     }
     .sidebar-section-label {
       font-size: 12px;
@@ -146,7 +152,7 @@
       0%, 100% { transform: translateY(0px) scale(1); }
       50% { transform: translateY(-3px) scale(1.06); }
     }
-    .kpi-icon, .staff-kpi-card span:first-child, .sidebar-nav-btn span:first-child {
+    .kpi-icon, .staff-kpi-icon, .staff-kpi-card > div:first-child, .staff-kpi-card span:first-child, .sidebar-nav-btn span:first-child {
       display: inline-block;
       animation: staffIconFloat 2.6s ease-in-out infinite;
     }
@@ -246,15 +252,16 @@
         </button>
       </div>
 
-      <div style="padding-top: 14px; border-top: 1px solid #e2e8f0;">
-        <div style="display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;">
-          <div style="width: 34px; height: 34px; border-radius: 50%; background: #16a34a; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">ST</div>
+      <div id="sidebarProfileBox" style="margin-top: 16px; padding: 14px 16px 0; border-top: 1px solid #525c50;">
+        <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #a3b1a1; margin-bottom: 8px;">My Profile</div>
+        <div style="display: flex; align-items: center; gap: 10px; background: #323931; border: 1px solid #525c50; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;">
+          <div style="width: 34px; height: 34px; border-radius: 50%; background: #84cc16; color: #1e293b; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">ST</div>
           <div style="min-width: 0;">
-            <div id="sidebarStaffName" style="font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Staff In-Charge</div>
-            <div id="sidebarStaffDept" style="font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Technical Desk</div>
+            <div id="sidebarStaffName" style="font-size: 13.5px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Staff In-Charge</div>
+            <div id="sidebarStaffDept" style="font-size: 11.5px; color: #d9f99d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Technical Desk</div>
           </div>
         </div>
-        <button type="button" onclick="logoutStaff()" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: 13px; font-weight: 700; cursor: pointer;">
+        <button type="button" onclick="logoutStaff()" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: 13.5px; font-weight: 800; cursor: pointer;">
           🚪 Sign Out
         </button>
       </div>
@@ -326,8 +333,8 @@
       </div>
     </section>
 
-    <!-- Main Navigation Tab Bar -->
-    <section class="staff-tab-bar">
+    <!-- Main Navigation Tab Bar (Hidden - controlled via Left Sidebar) -->
+    <section class="staff-tab-bar" style="display: none !important;">
       <button type="button" id="tabBtnMyTasks" class="staff-nav-tab active" onclick="switchStaffTab('my-tasks')">
         <span>🎯 My Assigned Tasks</span>
         <span id="tabCountMyTasks" class="staff-tab-pill">0</span>
@@ -547,7 +554,7 @@
         if (kpiEl) kpiEl.style.display = 'none';
         if (assessmentEl) assessmentEl.style.display = 'none';
         if (typeof switchStaffTab === 'function') {
-          switchStaffTab(target === 'department' ? 'all' : 'my');
+          switchStaffTab(target === 'department' ? 'all-issues' : 'my-tasks');
         }
       }
     }
