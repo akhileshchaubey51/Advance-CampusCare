@@ -397,15 +397,6 @@
     </section>
 
     <section id="sectionMyTasks" class="staff-section-view" style="display: none;">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; padding: 10px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;">
-        <span style="font-size: 12px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-right: 4px;">Priority:</span>
-        <button type="button" onclick="filterStaffTasksByPriority('all', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #64748b; background: #64748b; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;">All</button>
-        <button type="button" onclick="filterStaffTasksByPriority('Emergency', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: 12.5px; font-weight: 700; cursor: pointer;">🚨 Emergency</button>
-        <button type="button" onclick="filterStaffTasksByPriority('High', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #fed7aa; background: #fff7ed; color: #c2410c; font-size: 12.5px; font-weight: 700; cursor: pointer;">🔴 High</button>
-        <button type="button" onclick="filterStaffTasksByPriority('Medium', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #fde68a; background: #fffbeb; color: #b45309; font-size: 12.5px; font-weight: 700; cursor: pointer;">🟡 Medium</button>
-        <button type="button" onclick="filterStaffTasksByPriority('Low', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857; font-size: 12.5px; font-weight: 700; cursor: pointer;">🟢 Low</button>
-        <button type="button" onclick="sortStaffTasksByUpvotes(this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca; font-size: 12.5px; font-weight: 700; cursor: pointer;">🔥 Most Upvoted</button>
-      </div>
       <div class="section-filter-bar">
         <div class="filter-title-group">
           <h2 class="section-heading">🎯 Grievances Assigned to Your ID</h2>
@@ -724,6 +715,20 @@
           subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
           maxZoom: 20
         }).addTo(staffMapInstance);
+        L.polygon([
+          [28.7562, 77.4952],
+          [28.7568, 77.4988],
+          [28.7538, 77.5005],
+          [28.7505, 77.5008],
+          [28.7498, 77.4965],
+          [28.7540, 77.4948]
+        ], {
+          color: '#38bdf8',
+          weight: 3,
+          dashArray: '6, 6',
+          fillColor: '#0284c7',
+          fillOpacity: 0.06
+        }).addTo(staffMapInstance);
         const buildings = [
           { name: "Block A & B", icon: "🏛️", coords: [28.7535, 77.4975] },
           { name: "Central Library", icon: "📚", coords: [28.7530, 77.4972] },
@@ -769,8 +774,8 @@
       list.forEach((c, idx) => {
         const lat = parseFloat(c.Latitude) || (28.7533 + ((idx % 5) - 2) * 0.0004);
         const lng = parseFloat(c.Longitude) || (77.4973 + ((idx % 4) - 1.5) * 0.0004);
-        const color = c.Status === 'Resolved' ? '#10b981' : (c.Status === 'In Progress' ? '#f59e0b' : '#ef4444');
-        L.circleMarker([lat, lng], { radius: 8, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.9 })
+        const color = (c.Priority === 'Emergency' || c.Priority === 'High') ? '#ef4444' : (c.Status === 'Resolved' ? '#10b981' : (c.Status === 'In Progress' ? '#f59e0b' : '#ef4444'));
+        L.circleMarker([lat, lng], { radius: 10, color: '#fff', weight: 2.5, fillColor: color, fillOpacity: 0.95 })
           .bindPopup(`<strong>#TKT-${c.ComplaintID}</strong><br>${c.Title || ''}<br><em>${c.Status} • ${c.Priority}</em>`)
           .addTo(staffMapMarkers);
       });

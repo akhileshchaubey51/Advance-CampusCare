@@ -615,7 +615,7 @@ async function openStaffManageModal(complaintId) {
       <div style="border-left: 3px solid #1e40af; padding-left: 14px; margin-bottom: 14px; position: relative;">
         <div style="position: absolute; left: -7px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #1e40af;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
-          <span style="font-weight: 700; font-size: 14.5px; color: #0f172a;">${escapeHtml(step.NewStatus)} &bull; by ${escapeHtml(step.UpdatedByName)} (${escapeHtml(step.UpdatedByRole)})</span>
+          <span style="font-weight: 700; font-size: 14.5px; color: #0f172a;">${escapeHtml(step.NewStatus)} &bull; by ${step.UpdatedByRole === 'Student' ? 'Confidential (Student)' : `${escapeHtml(step.UpdatedByName)} (${escapeHtml(step.UpdatedByRole)})`}</span>
           <span style="font-size: 12px; color: #64748b;">🕒 ${step.Timestamp ? new Date(step.Timestamp).toLocaleString('en-IN') : ''}</span>
         </div>
         <p style="font-size: 14px; color: #334155; margin-top: 4px; line-height: 1.5;">${escapeHtml(step.Remarks)}</p>
