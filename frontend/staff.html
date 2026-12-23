@@ -190,8 +190,8 @@
       </div>
 
       <div class="staff-nav-actions">
-        <!-- Notification Bell with Dropdown Drawer -->
-        <div class="staff-notif-wrapper">
+        <!-- Notification Bell (Hidden from top navbar, shown in sidebar) -->
+        <div class="staff-notif-wrapper" style="display: none;">
           <button type="button" id="staffNotifBtn" class="staff-notif-btn" onclick="toggleStaffNotifDrawer()" title="View Notifications">
             <span class="notif-icon" style="display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
             <span id="staffNotifBadge" class="staff-notif-badge">0</span>
@@ -209,12 +209,12 @@
           </div>
         </div>
 
-        <!-- Staff Profile Badge (Compact) -->
-        <div class="staff-profile-chip" style="padding: 5px 10px; gap: 8px;">
-          <img id="staffAvatarImg" src="/profile images/image13.jpg" alt="Staff Avatar" class="staff-avatar" style="width: 30px; height: 30px;">
-          <div class="staff-profile-meta">
-            <div id="staffFullName" class="staff-name" style="font-size: 13px; white-space: nowrap;">Loading...</div>
-            <div id="staffDeptRole" class="staff-dept" style="display: none;">Department In-Charge</div>
+        <!-- Staff Profile Badge (Avatar Image Only) -->
+        <div class="staff-profile-chip" style="padding: 4px; border-radius: 9999px;">
+          <img id="staffAvatarImg" src="/profile images/image13.jpg" alt="Staff Avatar" class="staff-avatar" style="width: 34px; height: 34px;">
+          <div class="staff-profile-meta" style="display: none;">
+            <div id="staffFullName" class="staff-name">Loading...</div>
+            <div id="staffDeptRole" class="staff-dept">Department In-Charge</div>
           </div>
         </div>
 
@@ -247,20 +247,18 @@
         </button>
 
         <div class="sidebar-section-label">Alerts &amp; Tools</div>
-        <button type="button" class="sidebar-nav-btn" onclick="toggleStaffNotifDrawer()">
-          <span style="display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span> Notifications
+        <button type="button" class="sidebar-nav-btn" onclick="toggleStaffNotifDrawer()" style="justify-content: space-between;">
+          <span style="display:inline-flex;align-items:center;gap:12px;">
+            <span style="display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span> Notifications
+          </span>
+          <span id="sidebarNotifCount" style="background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 9999px; display: none;">0</span>
         </button>
       </div>
 
-      <div id="sidebarProfileBox" style="margin-top: 16px; padding: 14px 16px 0; border-top: 1px solid #525c50;">
-        <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #a3b1a1; margin-bottom: 8px;">My Profile</div>
-        <div style="display: flex; align-items: center; gap: 10px; background: #323931; border: 1px solid #525c50; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;">
-          <div style="width: 34px; height: 34px; border-radius: 50%; background: #84cc16; color: #1e293b; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">ST</div>
-          <div style="min-width: 0;">
-            <div id="sidebarStaffName" style="font-size: 13.5px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Staff In-Charge</div>
-            <div id="sidebarStaffDept" style="font-size: 11.5px; color: #d9f99d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Technical Desk</div>
-          </div>
-        </div>
+      <div id="sidebarProfileBox" style="margin-top: 10px; padding: 12px 16px 0; border-top: 1px solid #525c50;">
+        <button type="button" class="sidebar-nav-btn" onclick="openStaffProfileModal()" style="padding: 11px 14px; border-radius: 10px; background: #323931; margin-bottom: 10px;">
+          <span>👤</span> My Profile
+        </button>
         <button type="button" onclick="logoutStaff()" style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: 13.5px; font-weight: 800; cursor: pointer;">
           🚪 Sign Out
         </button>
@@ -628,6 +626,50 @@
         sbDept.innerText = deptEl.innerText;
       }
     }, 1500);
+  </script>
+  <!-- Staff Profile Modal -->
+  <div id="staffProfileModal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #ffffff; border-radius: 18px; max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: #0f172a;">👤 My Staff Profile</h3>
+        <button type="button" onclick="closeStaffProfileModal()" style="border: none; background: #f1f5f9; width: 30px; height: 30px; border-radius: 50%; font-weight: 800; cursor: pointer;">✕</button>
+      </div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+        <div style="font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase;">Full Name</div>
+        <div id="modalStaffName" style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 10px;">Staff In-Charge</div>
+        <div style="font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase;">Department / Role</div>
+        <div id="modalStaffDept" style="font-size: 14px; font-weight: 600; color: #047857;">Technical Maintenance</div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" onclick="closeStaffProfileModal()" style="padding: 9px 16px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer;">Close</button>
+        <button type="button" onclick="logoutStaff()" style="padding: 9px 16px; border-radius: 10px; border: none; background: #e11d48; color: #fff; font-weight: 700; cursor: pointer;">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openStaffProfileModal() {
+      const m = document.getElementById('staffProfileModal');
+      const nameEl = document.getElementById('staffFullName');
+      const deptEl = document.getElementById('staffDeptRole');
+      if (nameEl) document.getElementById('modalStaffName').innerText = nameEl.innerText;
+      if (deptEl) document.getElementById('modalStaffDept').innerText = deptEl.innerText;
+      if (m) m.style.display = 'flex';
+    }
+    function closeStaffProfileModal() {
+      const m = document.getElementById('staffProfileModal');
+      if (m) m.style.display = 'none';
+    }
+    // Sync sidebar notification badge with staffNotifBadge
+    setInterval(() => {
+      const topBadge = document.getElementById('staffNotifBadge');
+      const sbBadge = document.getElementById('sidebarNotifCount');
+      if (topBadge && sbBadge) {
+        const count = parseInt(topBadge.innerText || '0', 10) || 0;
+        sbBadge.innerText = count;
+        sbBadge.style.display = count > 0 ? 'inline-block' : 'none';
+      }
+    }, 1200);
   </script>
   <script src="/staff.js"></script>
 </body>
