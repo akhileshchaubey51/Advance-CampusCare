@@ -438,10 +438,10 @@ def create_complaint():
             image_file.save(save_path)
             image_url = _upload_to_cloudinary(save_path, unique_name) or f"/uploads/{unique_name}"
         except Exception as e:
-        return jsonify({
-            'success': False,
-            'message': f'Failed to store uploaded image: {str(e)}'
-        }), 500
+            return jsonify({
+                'success': False,
+                'message': f'Failed to store uploaded image: {str(e)}'
+            }), 500
 
 
 def _upload_to_cloudinary(file_path, public_id):
