@@ -73,6 +73,17 @@ async function fetchAndRenderStats() {
 }
 
 let adminSortByUpvotes = false;
+let adminFilterSlaOverdue = false;
+
+function filterAdminBySlaOverdue() {
+  adminFilterSlaOverdue = true;
+  const statusSelect = document.getElementById('admin-filter-status');
+  if (statusSelect) statusSelect.value = 'all';
+  if (typeof switchAdminTab === 'function') switchAdminTab('grievances');
+  loadAdminComplaints(1);
+  const targetEl = document.getElementById('admin-filter-status');
+  if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 function filterAdminByPriority(priority) {
   const prioritySelect = document.getElementById('admin-filter-priority');
@@ -270,8 +281,13 @@ async function loadAdminComplaints(page = 1) {
   }
 
   const { complaints, pagination } = res.data;
-  if (adminSortByUpvotes && Array.isArray(complaints)) {
-    complaints.sort((a, b) => (b.Upvotes || 0) - (a.Upvotes || 0));
+  let displayComplaints = Array.isArray(complaints) ? complaints : [];
+  if (adminFilterSlaOverdue) {
+    displayComplaints = displayComplaints.filter(c => c.IsSlaOverdue || c.SlaOverdue || c.SlaStatus === 'Overdue' || c.SLAStatus === 'Overdue');
+    adminFilterSlaOverdue = false;
+  }
+  if (adminSortByUpvotes) {
+    displayComplaints.sort((a, b) => (b.Upvotes || 0) - (a.Upvotes || 0));
   }
 
   // Update Pagination Controls
