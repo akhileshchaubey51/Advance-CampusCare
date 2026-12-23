@@ -55,49 +55,58 @@
     }
     .staff-layout-shell {
       display: flex;
-      align-items: flex-start;
-      gap: 20px;
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 0 16px;
+      min-height: calc(100vh - 84px);
+      background: #f8fafc;
     }
     .staff-left-sidebar {
-      width: 270px;
+      width: 260px;
       flex-shrink: 0;
       background: #ffffff;
-      border: 1.5px solid #a7f3d0;
-      border-radius: 20px;
-      padding: 18px;
-      margin-top: 22px;
-      box-shadow: 0 8px 24px rgba(6, 78, 59, 0.08);
-      position: sticky;
-      top: 96px;
+      border-right: 1px solid #e2e8f0;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       transition: all 0.25s ease;
     }
     .staff-left-sidebar.collapsed {
       display: none;
+    }
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      padding: 0 12px;
+      margin: 14px 0 8px;
     }
     .sidebar-nav-btn {
       width: 100%;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid transparent;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
       background: transparent;
-      color: #1e293b;
+      color: #475569;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       text-align: left;
-      transition: all 0.18s ease;
-      margin-bottom: 6px;
+      transition: all 0.15s ease;
+      margin-bottom: 4px;
     }
-    .sidebar-nav-btn:hover, .sidebar-nav-btn.active {
-      background: linear-gradient(90deg, #ecfdf5, #f0fdfa);
-      color: #047857;
-      border-color: #6ee7b7;
+    .sidebar-nav-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .sidebar-nav-btn.active {
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 #16a34a;
     }
     .sidebar-toggle-btn {
       padding: 8px 14px;
@@ -188,31 +197,33 @@
   <!-- Main Layout Shell with Collapsible Left Sidebar -->
   <div class="staff-layout-shell">
     <aside id="staffLeftSidebar" class="staff-left-sidebar">
-      <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #059669; margin-bottom: 10px;">
-        🌿 Staff Navigation
-      </div>
-      <button type="button" class="sidebar-nav-btn active" onclick="staffSidebarNavigate('assigned', this)">
-        <span>📋</span> My Assigned Tasks
-      </button>
-      <button type="button" class="sidebar-nav-btn" onclick="staffSidebarNavigate('department', this)">
-        <span>🏢</span> All Department Issues
-      </button>
-      <button type="button" class="sidebar-nav-btn" onclick="staffSidebarNavigate('assessment', this)">
-        <span>📊</span> Staff Assessment
-      </button>
-      <button type="button" class="sidebar-nav-btn" onclick="toggleStaffNotifDrawer()">
-        <span>🔔</span> Notifications
-      </button>
+      <div>
+        <div class="sidebar-section-label">Operations</div>
+        <button type="button" class="sidebar-nav-btn active" onclick="staffSidebarNavigate('assessment', this)">
+          <span>📊</span> Dashboard
+        </button>
+        <button type="button" class="sidebar-nav-btn" onclick="staffSidebarNavigate('assigned', this)">
+          <span>📋</span> My Assigned Tasks
+        </button>
+        <button type="button" class="sidebar-nav-btn" onclick="staffSidebarNavigate('department', this)">
+          <span>🏢</span> All Department Issues
+        </button>
 
-      <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #d1fae5;">
-        <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin-bottom: 8px;">
-          👤 My Profile
+        <div class="sidebar-section-label">Alerts &amp; Tools</div>
+        <button type="button" class="sidebar-nav-btn" onclick="toggleStaffNotifDrawer()">
+          <span>🔔</span> Notifications
+        </button>
+      </div>
+
+      <div style="padding-top: 14px; border-top: 1px solid #e2e8f0;">
+        <div style="display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;">
+          <div style="width: 34px; height: 34px; border-radius: 50%; background: #16a34a; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">ST</div>
+          <div style="min-width: 0;">
+            <div id="sidebarStaffName" style="font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Staff In-Charge</div>
+            <div id="sidebarStaffDept" style="font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Technical Desk</div>
+          </div>
         </div>
-        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;">
-          <div id="sidebarStaffName" style="font-size: 13.5px; font-weight: 800; color: #064e3b;">Staff In-Charge</div>
-          <div id="sidebarStaffDept" style="font-size: 12px; color: #047857; margin-top: 2px;">Technical Desk</div>
-        </div>
-        <button type="button" onclick="logoutStaff()" style="width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: 13px; font-weight: 800; cursor: pointer;">
+        <button type="button" onclick="logoutStaff()" style="width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: 13px; font-weight: 700; cursor: pointer;">
           🚪 Sign Out
         </button>
       </div>
@@ -457,17 +468,22 @@
     </div>
   </div>
 
-  <!-- Staff Assessment & Analytics Section (Toggled via Sidebar) -->
-  <section id="sectionStaffAssessment" style="display: none; max-width: 1120px; margin: 20px auto; padding: 0 16px;">
-    <div style="background: #ffffff; border: 1.5px solid #a7f3d0; border-radius: 20px; padding: 24px; box-shadow: 0 8px 24px rgba(6, 78, 59, 0.08);">
-      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
-        <div>
-          <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: #064e3b;">📊 Staff Assessment &amp; Resolution Analytics</h2>
-          <p style="margin: 4px 0 0; font-size: 13.5px; color: #475569;">Live breakdown of your assigned tasks by status.</p>
+  <!-- Staff Dashboard & Analytics Section (Default View) -->
+  <section id="sectionStaffAssessment" style="display: block; max-width: 1160px; margin: 20px auto; padding: 0 16px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);">
+        <h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 800; color: #0f172a;">📊 Task Status Breakdown</h3>
+        <p style="margin: 0 0 16px; font-size: 13px; color: #64748b;">Live count of Pending, In Progress &amp; Resolved tasks</p>
+        <div style="height: 260px; position: relative;">
+          <canvas id="staffAssessmentChart"></canvas>
         </div>
       </div>
-      <div style="height: 300px; position: relative;">
-        <canvas id="staffAssessmentChart"></canvas>
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);">
+        <h3 style="margin: 0 0 4px; font-size: 17px; font-weight: 800; color: #0f172a;">🎯 Resolution Progress</h3>
+        <p style="margin: 0 0 16px; font-size: 13px; color: #64748b;">Overall completion ratio across assigned grievances</p>
+        <div style="height: 260px; position: relative;">
+          <canvas id="staffDoughnutChart"></canvas>
+        </div>
       </div>
     </div>
   </section>
@@ -500,39 +516,60 @@
     }
 
     let staffChartInstance = null;
+    let staffDoughnutInstance = null;
     function renderStaffAssessmentChart() {
       const ctx = document.getElementById('staffAssessmentChart');
-      if (!ctx || !window.Chart) return;
-      if (staffChartInstance) staffChartInstance.destroy();
+      const dCtx = document.getElementById('staffDoughnutChart');
+      if (!window.Chart) return;
 
       const pending = parseInt(document.getElementById('kpiPending')?.innerText || '0', 10) || 0;
       const inProgress = parseInt(document.getElementById('kpiInProgress')?.innerText || '0', 10) || 0;
       const resolved = parseInt(document.getElementById('kpiResolved')?.innerText || '0', 10) || 0;
 
-      staffChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['Pending Action', 'In Progress', 'Resolved'],
-          datasets: [{
-            label: 'Tasks',
-            data: [pending, inProgress, resolved],
-            backgroundColor: ['#f59e0b', '#0ea5e9', '#10b981'],
-            borderRadius: 10
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { enabled: true }
+      if (ctx) {
+        if (staffChartInstance) staffChartInstance.destroy();
+        staffChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Pending Action', 'In Progress', 'Resolved'],
+            datasets: [{
+              label: 'Tasks',
+              data: [pending, inProgress, resolved],
+              backgroundColor: ['#f59e0b', '#0ea5e9', '#10b981'],
+              borderRadius: 10
+            }]
           },
-          scales: {
-            y: { beginAtZero: true, ticks: { precision: 0 } }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { enabled: true } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
           }
-        }
-      });
+        });
+      }
+
+      if (dCtx) {
+        if (staffDoughnutInstance) staffDoughnutInstance.destroy();
+        staffDoughnutInstance = new Chart(dCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Pending', 'In Progress', 'Resolved'],
+            datasets: [{
+              data: [pending, inProgress, resolved],
+              backgroundColor: ['#f43f5e', '#8b5cf6', '#16a34a'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' }, tooltip: { enabled: true } }
+          }
+        });
+      }
     }
+    setTimeout(renderStaffAssessmentChart, 1200);
 
     // Sync sidebar profile with navbar profile once loaded
     setInterval(() => {
