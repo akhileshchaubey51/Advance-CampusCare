@@ -157,6 +157,13 @@
       display: inline-block;
       animation: staffIconFloat 2.6s ease-in-out infinite;
     }
+    #sectionMyTasks, #sectionMyTasks * {
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    }
+    #staffMyTasksContainer {
+      font-size: 15.5px !important;
+      line-height: 1.55 !important;
+    }
     .sidebar-toggle-btn:hover {
       background: #84cc16;
       color: #1e293b;
@@ -390,6 +397,14 @@
     </section>
 
     <section id="sectionMyTasks" class="staff-section-view" style="display: none;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; padding: 10px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;">
+        <span style="font-size: 12px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-right: 4px;">Priority:</span>
+        <button type="button" onclick="filterStaffTasksByPriority('all', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #64748b; background: #64748b; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;">All</button>
+        <button type="button" onclick="filterStaffTasksByPriority('Emergency', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: 12.5px; font-weight: 700; cursor: pointer;">🚨 Emergency</button>
+        <button type="button" onclick="filterStaffTasksByPriority('High', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #fed7aa; background: #fff7ed; color: #c2410c; font-size: 12.5px; font-weight: 700; cursor: pointer;">🔴 High</button>
+        <button type="button" onclick="filterStaffTasksByPriority('Medium', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #fde68a; background: #fffbeb; color: #b45309; font-size: 12.5px; font-weight: 700; cursor: pointer;">🟡 Medium</button>
+        <button type="button" onclick="filterStaffTasksByPriority('Low', this)" class="staff-prio-pill" style="padding: 5px 12px; border-radius: 8px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857; font-size: 12.5px; font-weight: 700; cursor: pointer;">🟢 Low</button>
+      </div>
       <div class="section-filter-bar">
         <div class="filter-title-group">
           <h2 class="section-heading">🎯 Grievances Assigned to Your ID</h2>
@@ -708,6 +723,32 @@
           subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
           maxZoom: 20
         }).addTo(staffMapInstance);
+        const buildings = [
+          { name: "Block A & B", icon: "🏛️", coords: [28.7535, 77.4975] },
+          { name: "Central Library", icon: "📚", coords: [28.7530, 77.4972] },
+          { name: "Pharmacy & MBA", icon: "🖊️", coords: [28.7523, 77.4984] },
+          { name: "Tagore Hostel", icon: "🏫", coords: [28.7543, 77.4968] },
+          { name: "Cafeteria", icon: "🍽️", coords: [28.7537, 77.4982] },
+          { name: "Block C & D", icon: "🏫", coords: [28.7532, 77.4986] },
+          { name: "Block E (MCA)", icon: "💻", coords: [28.7527, 77.4978] },
+          { name: "Mech Workshop", icon: "⚙️", coords: [28.7518, 77.4972] },
+          { name: "Sports Ground", icon: "🏟️", coords: [28.7550, 77.4985] },
+          { name: "Campus Temple", icon: "🛕", coords: [28.7515, 77.4962] },
+          { name: "Main Parking", icon: "🅿️", coords: [28.7510, 77.4978] },
+          { name: "Main Gate", icon: "🚧", coords: [28.7504, 77.4973] },
+          { name: "Gargi Hostel", icon: "🏠", coords: [28.7552, 77.4960] },
+          { name: "C.V. Raman Hostel", icon: "🏢", coords: [28.7547, 77.4974] },
+          { name: "Medical Room", icon: "🏥", coords: [28.7525, 77.4968] }
+        ];
+        buildings.forEach(b => {
+          const icon = L.divIcon({
+            className: 'kiet-staff-building-badge',
+            html: `<div style="background:rgba(15,23,42,0.92);color:#fff;padding:3px 8px;border-radius:7px;border:1.5px solid #84cc16;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,0.4);">${b.icon} ${b.name}</div>`,
+            iconSize: [120, 24],
+            iconAnchor: [60, 12]
+          });
+          L.marker(b.coords, { icon }).addTo(staffMapInstance);
+        });
         staffMapMarkers = L.layerGroup().addTo(staffMapInstance);
       }
       setTimeout(() => staffMapInstance.invalidateSize(), 150);
@@ -749,6 +790,33 @@
       else if (status === 'Emergency') renderStaffMapPins(staffMapComplaints.filter(c => c.Priority === 'Emergency'));
       else renderStaffMapPins(staffMapComplaints.filter(c => c.Status === status));
     }
+
+    function filterStaffTasksByPriority(priority, btnEl) {
+      document.querySelectorAll('.staff-prio-pill').forEach(b => {
+        b.style.outline = 'none';
+      });
+      if (btnEl) btnEl.style.outline = '2px solid #0f172a';
+      const cards = document.querySelectorAll('#staffMyTasksContainer .task-card');
+      cards.forEach(card => {
+        if (priority === 'all') {
+          card.style.display = '';
+        } else {
+          const text = card.innerText || '';
+          card.style.display = text.includes(priority) ? '' : 'none';
+        }
+      });
+    }
+
+    // Make Dashboard KPI cards clickable to jump to My Assigned Tasks
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.staff-kpi-card').forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+          const myTasksBtn = document.querySelector('.sidebar-nav-btn[onclick*="assigned"]');
+          staffSidebarNavigate('assigned', myTasksBtn);
+        });
+      });
+    });
 
     // Sync sidebar notification badge with staffNotifBadge
     setInterval(() => {
