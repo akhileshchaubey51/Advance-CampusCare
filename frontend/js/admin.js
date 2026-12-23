@@ -80,9 +80,9 @@ function filterAdminByPriority(priority) {
     prioritySelect.value = priority;
   }
   loadAdminComplaints(1);
-  const tableEl = document.getElementById('admin-complaints-table');
-  if (tableEl) {
-    tableEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const targetEl = document.getElementById('admin-filter-status');
+  if (targetEl) {
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
@@ -110,9 +110,9 @@ function filterAdminByKpiStatus(status) {
     switchAdminTab('grievances');
   }
   loadAdminComplaints(1);
-  const tableEl = document.getElementById('admin-complaints-table');
-  if (tableEl) {
-    tableEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const targetEl = document.getElementById('admin-filter-status');
+  if (targetEl) {
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
