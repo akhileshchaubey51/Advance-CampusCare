@@ -474,7 +474,7 @@ async function openAdminActionModal(complaintId) {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 mb-1.5">Department / Problem Tag *</label>
-            <input type="text" id="assign-department-tag" list="dept-tag-presets" required value="${escapeHtml(complaint.DepartmentTag || '')}" placeholder="e.g. MCA - Water Cooler, MTech - AC, Furniture..." class="w-full text-sm font-semibold px-4 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 shadow-sm">
+            <input type="text" id="assign-department-tag" list="dept-tag-presets" oninput="handleDeptTagChange(this.value)" required value="${escapeHtml(complaint.DepartmentTag || '')}" placeholder="e.g. MCA - Water Cooler, MTech - AC, Furniture..." class="w-full text-sm font-semibold px-4 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 shadow-sm">
             <datalist id="dept-tag-presets">
               <option value="MCA Department - Water Cooler & Facilities">
               <option value="MCA Department - Computer Lab & Systems">
@@ -486,15 +486,24 @@ async function openAdminActionModal(complaintId) {
               <option value="Campus Wi-Fi & IT Network Cell">
               <option value="Security & Gate Safety Unit">
               <option value="General Campus Civil & Carpentry">
+              <option value="Other">
             </datalist>
+            <div id="assign-department-tag-custom-wrap" class="hidden mt-2">
+              <input type="text" id="assign-department-tag-custom" placeholder="Enter custom department / campus location..." class="w-full text-sm font-semibold px-4 py-2.5 bg-white border border-indigo-300 rounded-xl focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 shadow-sm">
+            </div>
           </div>
 
           <div>
             <label class="block text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 mb-1.5">Assign To Staff / In-Charge User * <span class="text-xs font-semibold text-indigo-600 lowercase">(staff only)</span></label>
-            <select id="assign-user-id" required class="w-full text-sm font-semibold px-4 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 shadow-sm">
+            <select id="assign-user-id" onchange="handleAssignUserChange(this.value)" required class="w-full text-sm font-semibold px-4 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 shadow-sm">
               <option value="">-- Select Staff / Faculty Member --</option>
               ${usersOptionsHtml}
+              <option value="other">Other (External / Personal Email)</option>
             </select>
+            <div id="assign-external-email-wrap" class="hidden mt-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">External / Personal Email ID *</label>
+              <input type="email" id="assign-external-email" placeholder="e.g. technician@gmail.com" class="w-full text-sm font-semibold px-4 py-2.5 bg-white border border-indigo-300 rounded-xl focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-600 shadow-sm">
+            </div>
           </div>
         </div>
 
@@ -616,16 +625,54 @@ async function handleAdminStatusUpdate(e) {
   }
 }
 
+function handleDeptTagChange(val) {
+  const wrap = document.getElementById('assign-department-tag-custom-wrap');
+  const input = document.getElementById('assign-department-tag-custom');
+  if (!wrap || !input) return;
+  if (val.trim().toLowerCase() === 'other') {
+    wrap.classList.remove('hidden');
+    input.required = true;
+    input.focus();
+  } else {
+    wrap.classList.add('hidden');
+    input.required = false;
+  }
+}
+
+function handleAssignUserChange(val) {
+  const wrap = document.getElementById('assign-external-email-wrap');
+  const input = document.getElementById('assign-external-email');
+  if (!wrap || !input) return;
+  if (val === 'other') {
+    wrap.classList.remove('hidden');
+    input.required = true;
+    input.focus();
+  } else {
+    wrap.classList.add('hidden');
+    input.required = false;
+  }
+}
+
 // Commit Department Tagging & In-Charge Assignment
 async function handleAssignComplaint(e, complaintId) {
   e.preventDefault();
   const userId = document.getElementById('assign-user-id')?.value;
-  const deptTag = document.getElementById('assign-department-tag')?.value.trim();
+  let deptTag = document.getElementById('assign-department-tag')?.value.trim();
+  if (deptTag && deptTag.toLowerCase() === 'other') {
+    deptTag = document.getElementById('assign-department-tag-custom')?.value.trim() || '';
+  }
+  const externalEmail = userId === 'other'
+    ? (document.getElementById('assign-external-email')?.value.trim() || '')
+    : '';
   const notes = document.getElementById('assign-notes')?.value.trim();
   const btn = document.getElementById('admin-assign-submit-btn');
 
   if (!userId || !deptTag) {
     showToast('Please specify both the department problem tag and assigned in-charge user.', 'warning');
+    return;
+  }
+  if (userId === 'other' && !externalEmail) {
+    showToast('Please enter the external / personal email ID.', 'warning');
     return;
   }
 
@@ -637,7 +684,8 @@ async function handleAssignComplaint(e, complaintId) {
   const res = await apiFetch(`/api/admin/complaints/${complaintId}/assign`, {
     method: 'POST',
     body: JSON.stringify({
-      assigned_to_user_id: parseInt(userId, 10),
+      assigned_to_user_id: userId === 'other' ? null : parseInt(userId, 10),
+      external_email: externalEmail || undefined,
       department_tag: deptTag,
       notes: notes
     })

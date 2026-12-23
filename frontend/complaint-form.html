@@ -99,11 +99,34 @@
             <input 
               type="text" 
               id="issueLocation" 
+              list="campusLocationPresets"
               placeholder="e.g., Pharmacy Block, MBA Building, Academic Block-B (CSE/IT), Mech Workshop, Tagore Hostel, Library..." 
               required
               minlength="3"
               maxlength="100"
             >
+            <datalist id="campusLocationPresets">
+              <option value="Academic Block - A">
+              <option value="Academic Block - B (CSE / IT)">
+              <option value="Academic Block - C">
+              <option value="Academic Block - D">
+              <option value="Academic Block - E">
+              <option value="MCA Department / Block">
+              <option value="MBA Building">
+              <option value="Pharmacy Block">
+              <option value="Mechanical Workshop">
+              <option value="Central Library">
+              <option value="Auditorium / Seminar Hall">
+              <option value="Admin Block">
+              <option value="Tagore Hostel">
+              <option value="Gargi Hostel">
+              <option value="Aryabhatta Hostel">
+              <option value="C.V. Raman Hostel">
+              <option value="Main Canteen / Food Court">
+              <option value="Sports Complex / Ground">
+              <option value="Main Gate & Parking">
+              <option value="Medical Room / Dispensary">
+            </datalist>
             <span class="field-hint">Specify the academic block, department wing, floor, or lab/room number.</span>
           </div>
 

@@ -213,3 +213,44 @@ def dispatch_complaint_email(complaint, student, category):
         daemon=True
     )
     thread.start()
+
+
+def dispatch_assignment_email(recipient_email, complaint, department_tag, notes, admin_name):
+    """Send an assignment notification email to an external/personal email address."""
+    complaint_id = complaint.get('ComplaintID', 'N/A')
+    title = complaint.get('Title', 'Campus Grievance')
+    priority = complaint.get('Priority', 'Medium')
+    subject = f"[CampusCare] Assigned Grievance #CMP-{complaint_id}: {title}"
+
+    directive = notes if notes else "Assigned for immediate inspection and action."
+    text_content = (
+        f"Hello,\n\n"
+        f"You have been assigned a CampusCare grievance by {admin_name}.\n\n"
+        f"Ticket ID: #CMP-{complaint_id}\n"
+        f"Title: {title}\n"
+        f"Priority: {priority}\n"
+        f"Department / Problem Tag: {department_tag}\n"
+        f"Admin Directive: {directive}\n\n"
+        f"Please take the necessary action.\n"
+    )
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
+      <h2 style="color: #4338ca; margin-top: 0;">CampusCare Grievance Assignment</h2>
+      <p>Hello,</p>
+      <p>You have been assigned a grievance ticket by <strong>{admin_name}</strong>.</p>
+      <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">
+        <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Ticket ID</strong></td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">#CMP-{complaint_id}</td></tr>
+        <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Title</strong></td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">{title}</td></tr>
+        <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Priority</strong></td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">{priority}</td></tr>
+        <tr><td style="padding: 8px; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Department / Tag</strong></td><td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">{department_tag}</td></tr>
+        <tr><td style="padding: 8px; color: #64748b;"><strong>Admin Directive</strong></td><td style="padding: 8px;">{directive}</td></tr>
+      </table>
+      <p style="color: #475569; font-size: 13px;">Please take the necessary action at the earliest.</p>
+    </div>
+    """
+
+    threading.Thread(
+        target=_send_email_worker,
+        args=(recipient_email, subject, html_content, text_content),
+        daemon=True
+    ).start()

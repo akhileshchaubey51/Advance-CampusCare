@@ -127,8 +127,9 @@ def assign_complaint(complaint_id):
 
     department_tag = (data.get('department_tag') or '').strip()
     notes = (data.get('notes') or '').strip()
+    external_email = (data.get('external_email') or '').strip()
 
-    if not department_tag and not assigned_user_id:
+    if not department_tag and not assigned_user_id and not external_email:
         return jsonify({'success': False, 'message': 'Please provide a department tag or select an in-charge user to assign.'}), 400
 
     complaint = query_db("SELECT ComplaintID, Title, Status, Priority, CategoryID FROM dbo.Complaints WHERE ComplaintID = ?", (complaint_id,), one=True)
@@ -143,7 +144,11 @@ def assign_complaint(complaint_id):
         if assigned_user.get('Role') == 'Student':
             return jsonify({'success': False, 'message': 'Complaints can only be assigned to staff or faculty members, not students.'}), 400
 
-    assigned_name = assigned_user['FullName'] if assigned_user else "Department Cell"
+    assigned_name = (
+        assigned_user['FullName']
+        if assigned_user
+        else (f"External ({external_email})" if external_email else "Department Cell")
+    )
     tag_display = department_tag if department_tag else (assigned_user['Department'] if assigned_user else 'General Maintenance')
 
     timeline_remarks = f"Ticket Tagged & Assigned to: {assigned_name} (Tag: {tag_display}). Admin Directive: {notes if notes else 'Assigned for immediate inspection and action.'}"
@@ -182,6 +187,13 @@ def assign_complaint(complaint_id):
                     assigned_user['FullName'],
                     assigned_user_id
                 ))
+            except Exception:
+                pass
+
+        if external_email:
+            try:
+                from services.email_service import dispatch_assignment_email
+                dispatch_assignment_email(external_email, complaint, tag_display, notes, admin_name)
             except Exception:
                 pass
 

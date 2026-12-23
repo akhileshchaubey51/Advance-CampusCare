@@ -178,6 +178,7 @@ function detectGPSLocation() {
     return;
   }
 
+  const prevValue = locInput.value;
   locInput.value = 'Locating GPS position...';
 
   navigator.geolocation.getCurrentPosition(
@@ -186,8 +187,10 @@ function detectGPSLocation() {
       const lng = pos.coords.longitude;
       const distKm = computeHaversineDistanceKm(lat, lng, KIET_LAT, KIET_LNG);
       if (distKm <= MAX_CAMPUS_RADIUS_KM) {
-        locInput.value = `KIET Campus Premises (${distKm.toFixed(2)} km from main gate)`;
-        showAlert('✓ Verified within KIET Campus Premises (1.5 km boundary)!', 'success');
+        locInput.value = prevValue && prevValue !== 'Locating GPS position...'
+          ? prevValue
+          : `KIET Campus Premises (${distKm.toFixed(2)} km from main gate)`;
+        showAlert('✓ Verified within KIET Campus Premises! Please specify your exact block/room if needed.', 'success');
       } else {
         locInput.value = `KIET Campus Premises (${distKm.toFixed(2)} km, Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)})`;
         showAlert(`Alert: Detected position is ${distKm.toFixed(1)} km from KIET. All reports are restricted to campus premises.`, 'warning');
@@ -196,11 +199,11 @@ function detectGPSLocation() {
     },
     (err) => {
       console.warn('Geolocation error:', err);
-      locInput.value = 'Academic Block, KIET Campus Premises (Within 1.5 km)';
-      showAlert('Campus geofence applied: KIET Campus Premises (1.5 km radius).', 'success');
-      setTimeout(() => hideAlert(), 3000);
+      locInput.value = prevValue && prevValue !== 'Locating GPS position...' ? prevValue : '';
+      showAlert('Could not detect exact GPS. Please select or type your exact campus block/room.', 'warning');
+      setTimeout(() => hideAlert(), 4000);
     },
-    { timeout: 8000 }
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
 }
 
