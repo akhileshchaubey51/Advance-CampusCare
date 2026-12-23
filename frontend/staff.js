@@ -216,8 +216,8 @@ function renderStaffMyTasks(tasks) {
               <span class="chip-val">${escapeHtml(t.Location)}</span>
             </div>
             <div class="staff-meta-chip">
-              <span class="chip-label">👤 Student:</span>
-              <span class="chip-val">${escapeHtml(t.StudentName)} (${escapeHtml(t.StudentDepartment || 'Student')})</span>
+              <span class="chip-label">👤 Reported By:</span>
+              <span class="chip-val">Confidential (${escapeHtml(t.StudentDepartment || 'Student')})</span>
             </div>
             <div class="staff-meta-chip">
               <span class="chip-label">🕒 Submitted:</span>
@@ -398,7 +398,7 @@ function renderStaffAllIssuesTable(issues) {
         </td>
 
         <td>
-          <div style="font-weight: 700; color: #334155; font-size: 13px;">${escapeHtml(c.StudentName || 'Student')}</div>
+          <div style="font-weight: 700; color: #334155; font-size: 13px;">Confidential</div>
           <div style="font-size: 11px; color: #64748b;">${escapeHtml(c.StudentDepartment || '')}</div>
         </td>
 
@@ -640,8 +640,7 @@ async function openStaffManageModal(complaintId) {
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; font-size:14px;">
           <div><strong style="color:#64748b;">Location:</strong> <span>📍 ${escapeHtml(c.Location)}</span></div>
           <div><strong style="color:#64748b;">Category:</strong> <span>📁 ${escapeHtml(c.CategoryName)}</span></div>
-          <div><strong style="color:#64748b;">Student:</strong> <span>👤 ${escapeHtml(c.StudentName)} (${escapeHtml(c.StudentEmail)})</span></div>
-          <div><strong style="color:#64748b;">Student Phone:</strong> <span>📞 ${escapeHtml(c.StudentPhone || 'Not provided')}</span></div>
+          <div><strong style="color:#64748b;">Reported By:</strong> <span>🔒 Confidential (Student Privacy)</span></div>
         </div>
 
         ${c.DepartmentTag || c.AssignedNotes ? `
