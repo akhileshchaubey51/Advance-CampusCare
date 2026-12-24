@@ -3105,10 +3105,13 @@ footer {
    INTERACTIVE KIET CAMPUS 2D MAP MODAL & RADAR PINS
 ===================================================== */
 .campus-map-modal-box {
-  max-width: 980px !important;
-  width: 95% !important;
-  max-height: 94vh !important;
-  padding: 24px !important;
+  max-width: 100vw !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 16px 24px !important;
   display: flex !important;
   flex-direction: column !important;
 }
