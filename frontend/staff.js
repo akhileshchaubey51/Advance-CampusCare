@@ -11,6 +11,13 @@ let staffAllIssuesCache = [];
 let staffNotifsCache = [];
 let debounceTimer = null;
 
+function parseUTCDate(dateStr) {
+  if (!dateStr) return null;
+  const s = String(dateStr).trim();
+  if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
+  return new Date(s.replace(' ', 'T') + 'Z');
+}
+
 const API_BASE = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '5000'))
   ? 'http://127.0.0.1:5000'
   : '';
@@ -189,13 +196,6 @@ function renderStaffMyTasks(tasks) {
   tasks.forEach(t => {
     const statusClass = (t.Status || 'Pending').replace(/\s+/g, '-');
     const isVid = t.ImageAttachmentURL && (/\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(t.ImageAttachmentURL) || t.ImageAttachmentURL.includes('/video/'));
-function parseUTCDate(dateStr) {
-  if (!dateStr) return null;
-  const s = String(dateStr).trim();
-  if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
-  return new Date(s.replace(' ', 'T') + 'Z');
-}
-
     const submittedDateStr = t.CreatedAt ? parseUTCDate(t.CreatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
     html += `

@@ -7,6 +7,13 @@
 let currentUser = null;
 let authToken = null;
 
+function parseUTCDate(dateStr) {
+  if (!dateStr) return null;
+  const s = String(dateStr).trim();
+  if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
+  return new Date(s.replace(' ', 'T') + 'Z');
+}
+
 const API_BASE = (() => {
   if (window.location.protocol === 'file:') return 'http://127.0.0.1:5000';
   if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
@@ -321,13 +328,6 @@ function renderComplaintsOverviewScreen(metrics) {
   filteredComplaints.forEach(item => {
     const statusClass = item.Status.replace(/\s+/g, '-');
     const statusModClass = statusClass.toLowerCase();
-function parseUTCDate(dateStr) {
-  if (!dateStr) return null;
-  const s = String(dateStr).trim();
-  if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
-  return new Date(s.replace(' ', 'T') + 'Z');
-}
-
     const dateStr = item.CreatedAt ? parseUTCDate(item.CreatedAt).toLocaleDateString('en-IN', {
       day: 'numeric', month: 'short', year: 'numeric'
     }) : 'Recent';
