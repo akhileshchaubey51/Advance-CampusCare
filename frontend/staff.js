@@ -189,7 +189,14 @@ function renderStaffMyTasks(tasks) {
   tasks.forEach(t => {
     const statusClass = (t.Status || 'Pending').replace(/\s+/g, '-');
     const isVid = t.ImageAttachmentURL && (/\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(t.ImageAttachmentURL) || t.ImageAttachmentURL.includes('/video/'));
-    const submittedDateStr = t.CreatedAt ? new Date(t.CreatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+function parseUTCDate(dateStr) {
+  if (!dateStr) return null;
+  const s = String(dateStr).trim();
+  if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
+  return new Date(s.replace(' ', 'T') + 'Z');
+}
+
+    const submittedDateStr = t.CreatedAt ? parseUTCDate(t.CreatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
     html += `
       <div class="staff-vertical-task-card">
@@ -462,7 +469,7 @@ function renderStaffNotifDrawer(notifs) {
     <div class="notif-card ${n.IsRead ? '' : 'unread'}" onclick="handleNotifClick(${n.NotificationID}, ${n.ComplaintID})">
       <div class="notif-card-title">${escapeHtml(n.Title)}</div>
       <div class="notif-card-msg">${escapeHtml(n.Message)}</div>
-      <div class="notif-card-time">🕒 ${n.CreatedAt ? new Date(n.CreatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Recently'}</div>
+      <div class="notif-card-time">🕒 ${n.CreatedAt ? parseUTCDate(n.CreatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : 'Recently'}</div>
     </div>
   `).join('');
 }
@@ -492,7 +499,7 @@ function renderStaffNotifFeed(notifs) {
       </div>
       <p style="font-size: 13.5px; color: #334155; line-height: 1.5;">${escapeHtml(n.Message)}</p>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11.5px; color: #64748b;">
-        <span>🕒 Received: ${n.CreatedAt ? new Date(n.CreatedAt).toLocaleString('en-IN') : 'Recent'}</span>
+        <span>🕒 Received: ${n.CreatedAt ? parseUTCDate(n.CreatedAt).toLocaleString('en-IN') : 'Recent'}</span>
         ${n.ComplaintID ? `<span style="font-weight: 800; color: #2563eb;">Open Ticket #CMP-${n.ComplaintID} &rarr;</span>` : ''}
       </div>
     </div>
@@ -616,7 +623,7 @@ async function openStaffManageModal(complaintId) {
         <div style="position: absolute; left: -7px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #1e40af;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
           <span style="font-weight: 700; font-size: 14.5px; color: #0f172a;">${escapeHtml(step.NewStatus)} &bull; by ${step.UpdatedByRole === 'Student' ? 'Confidential (Student)' : `${escapeHtml(step.UpdatedByName)} (${escapeHtml(step.UpdatedByRole)})`}</span>
-          <span style="font-size: 12px; color: #64748b;">🕒 ${step.Timestamp ? new Date(step.Timestamp).toLocaleString('en-IN') : ''}</span>
+          <span style="font-size: 12px; color: #64748b;">🕒 ${step.Timestamp ? parseUTCDate(step.Timestamp).toLocaleString('en-IN') : ''}</span>
         </div>
         <p style="font-size: 14px; color: #334155; margin-top: 4px; line-height: 1.5;">${escapeHtml(step.Remarks)}</p>
       </div>

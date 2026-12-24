@@ -321,7 +321,14 @@ function renderComplaintsOverviewScreen(metrics) {
   filteredComplaints.forEach(item => {
     const statusClass = item.Status.replace(/\s+/g, '-');
     const statusModClass = statusClass.toLowerCase();
-    const dateStr = item.CreatedAt ? new Date(item.CreatedAt).toLocaleDateString('en-IN', {
+function parseUTCDate(dateStr) {
+  if (!dateStr) return null;
+  const s = String(dateStr).trim();
+  if (/[zZ]$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
+  return new Date(s.replace(' ', 'T') + 'Z');
+}
+
+    const dateStr = item.CreatedAt ? parseUTCDate(item.CreatedAt).toLocaleDateString('en-IN', {
       day: 'numeric', month: 'short', year: 'numeric'
     }) : 'Recent';
 
@@ -428,7 +435,7 @@ async function openDedicatedTrackingPage(complaintId) {
     const c = data.complaint;
     const timeline = data.timeline || [];
     const statusClass = c.Status.replace(/\s+/g, '-');
-    const createdStr = c.CreatedAt ? new Date(c.CreatedAt).toLocaleString('en-IN', {
+    const createdStr = c.CreatedAt ? parseUTCDate(c.CreatedAt).toLocaleString('en-IN', {
       day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
     }) : 'Recently';
 
@@ -476,7 +483,7 @@ async function openDedicatedTrackingPage(complaintId) {
           statusIcon = '✕';
         }
 
-        const stepTime = step.Timestamp ? new Date(step.Timestamp).toLocaleString('en-IN', {
+        const stepTime = step.Timestamp ? parseUTCDate(step.Timestamp).toLocaleString('en-IN', {
           day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
         }) : '';
 
@@ -620,7 +627,7 @@ async function openDedicatedTrackingPage(complaintId) {
             ` : ''}
             ${c.AssignedAt ? `
               <div style="font-size: 11.5px; color: #64748b; margin-top: 6px;">
-                🕒 Assigned on: ${new Date(c.AssignedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                🕒 Assigned on: ${parseUTCDate(c.AssignedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
               </div>
             ` : ''}
           </div>

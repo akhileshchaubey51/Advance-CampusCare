@@ -1970,7 +1970,8 @@ async function markAllNotificationsRead() {
 
 function formatTimeAgo(isoString) {
   if (!isoString) return '';
-  const date = new Date(isoString);
+  const s = String(isoString).trim();
+  const date = /[zZ]$|[+-]\d{2}:?\d{2}$/.test(s) ? new Date(s) : new Date(s.replace(' ', 'T') + 'Z');
   const now = new Date();
   const diffSec = Math.floor((now - date) / 1000);
 
